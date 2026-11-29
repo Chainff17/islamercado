@@ -41,6 +41,16 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        // Librerías aparte: cambian poco, así que el navegador las conserva entre actualizaciones de la web
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) return 'react'
+          if (id.includes('@supabase')) return 'supabase'
+        },
+      },
+    },
   },
   server: {
     host: '0.0.0.0',
