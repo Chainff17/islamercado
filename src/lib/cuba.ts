@@ -108,9 +108,21 @@ export const ORDER_STATUS: Record<string, { label: string; color: string }> = {
 
 export function whatsappLink(phone: string | null | undefined, text?: string): string | null {
   if (!phone) return null
-  const digits = phone.replace(/\D/g, '')
+  const raw = phone.trim()
+  let digits = raw.replace(/\D/g, '')
   if (!digits) return null
-  const full = digits.startsWith('53') ? digits : `53${digits.replace(/^0+/, '')}`
+  let full: string
+  if (raw.startsWith('+') || raw.startsWith('00')) {
+    // Número internacional escrito con prefijo (+598…, 0034…): se respeta tal cual
+    full = digits.replace(/^00/, '')
+  } else if (digits.startsWith('53') && digits.length === 10) {
+    full = digits // Cubano con prefijo: 53 5 1234567
+  } else if (digits.length >= 11) {
+    full = digits // Otro país sin el «+» (59898032691)
+  } else {
+    digits = digits.replace(/^0+/, '')
+    full = `53${digits}` // Cubano sin prefijo: 5 1234567 / 7 8123456
+  }
   const msg = text ? `?text=${encodeURIComponent(text)}` : ''
   return `https://wa.me/${full}${msg}`
 }

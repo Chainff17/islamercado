@@ -7227,3 +7227,7 @@ html.tour-open {
   flex-basis: 100%;
   width: 100%;
 }
+.pay-wa {
+  margin-top: 4px;
+  gap: 7px;
+}
