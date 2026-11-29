@@ -39,6 +39,8 @@ jobs:
           # Opcional: Site Key pública de Cloudflare Turnstile (anti-bots). Settings → Secrets and
           # variables → Actions → Variables → VITE_TURNSTILE_SITE_KEY.
           VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+          # Opcional: clave pública de CARTO para el mapa (sin ella se usa OpenStreetMap).
+          VITE_CARTO_KEY: ${{ vars.VITE_CARTO_KEY }}
 
       - name: Verificar build
         run: |

@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css'
 import { supabase } from '../lib/supabase'
 import { PROVINCES, PROVINCE_COORDS } from '../lib/cuba'
 import { usePrefs } from '../context/PrefsContext'
+import { addBaseLayer } from '../lib/mapTiles'
 
 export default function MapPage() {
   const navigate = useNavigate()
@@ -45,11 +46,7 @@ export default function MapPage() {
         [24.5, -72.5],
       ],
     })
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 19,
-    }).addTo(m)
+    addBaseLayer(m)
     layer.current = L.layerGroup().addTo(m)
     map.current = m
     return () => {
