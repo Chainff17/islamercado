@@ -28,11 +28,11 @@ import {
 import { formatAmount, whatsappLink } from '../lib/cuba'
 import { formatDate, timeAgo } from '../lib/format'
 import { Alert, EmptyState, LoadingBlock } from '../components/Pagination'
-import { MfaChallenge } from '../components/Security'
-import { AuditTab, ReportsTab, UsersTab } from './AdminModeration'
+import { MfaChallenge, TwoFactorPanel } from '../components/Security'
+import { AuditTab, ListingsReviewTab, ReportsTab, TermsTab, UsersTab } from './AdminModeration'
 
-type Tab = 'pending' | 'active' | 'history' | 'grant' | 'config' | 'reports' | 'users' | 'audit'
-const TABS: Tab[] = ['pending', 'active', 'history', 'grant', 'config', 'reports', 'users', 'audit']
+type Tab = 'pending' | 'active' | 'history' | 'grant' | 'config' | 'review' | 'terms' | 'reports' | 'users' | 'audit'
+const TABS: Tab[] = ['pending', 'active', 'history', 'grant', 'config', 'review', 'terms', 'reports', 'users', 'audit']
 
 function money(n: number, cur: string) {
   return `${formatAmount(Number(n))} ${cur}`
@@ -52,6 +52,7 @@ export default function Admin() {
     [setParams],
   )
   const openReports = status?.open_reports ?? 0
+  const reviewQueue = status?.moderation_queue ?? 0
   const [rows, setRows] = useState<AdminSubscriptionRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -105,6 +106,21 @@ export default function Admin() {
 
   if (authLoading || sellerLoading) return <LoadingBlock />
   if (!user) return <EmptyState title="Inicia sesión" action={<Link to="/entrar" className="btn btn-primary">Entrar</Link>} />
+  if (adminRole && !isAdmin && !status?.mfa_enrolled)
+    return (
+      <div className="page admin-mfa-setup">
+        <div className="page-head">
+          <h1 className="page-title">
+            <ShieldCheck size={24} strokeWidth={1.6} className="title-icon" /> Activa la verificación en 2 pasos
+          </h1>
+          <p className="page-sub">
+            Para proteger los pagos y los datos de los usuarios, el panel de administración solo funciona con la
+            verificación en 2 pasos activada. Te llevará un minuto.
+          </p>
+        </div>
+        <TwoFactorPanel highlight />
+      </div>
+    )
   if (adminRole && !isAdmin)
     return (
       <div className="auth-wrap">
@@ -144,14 +160,6 @@ export default function Admin() {
         </Link>
       </div>
 
-      {!status?.mfa_enrolled && (
-        <Alert kind="error">
-          <strong>Protege el panel:</strong> activa la verificación en 2 pasos en{' '}
-          <Link to="/perfil">Mi perfil → Seguridad</Link>. Así nadie podrá aprobar pagos ni suspender usuarios aunque
-          descubra tu contraseña.
-        </Alert>
-      )}
-
       <div className="stats-row admin-stats">
         <div className={`stat ${groups.pending.length ? 'stat-alert' : ''}`}>
           <strong>{groups.pending.length}</strong>
@@ -179,6 +187,8 @@ export default function Admin() {
             ['history', 'Historial'],
             ['grant', 'Alta directa'],
             ['config', 'Planes y pagos'],
+            ['review', `Anuncios en revisión${reviewQueue ? ` (${reviewQueue})` : ''}`],
+            ['terms', 'Palabras vigiladas'],
             ['reports', `Denuncias${openReports ? ` (${openReports})` : ''}`],
             ['users', 'Usuarios'],
             ['audit', 'Registro'],
@@ -286,6 +296,8 @@ export default function Admin() {
           </div>
         ))}
 
+      {tab === 'review' && <ListingsReviewTab onDone={afterAction} onError={setError} />}
+      {tab === 'terms' && <TermsTab onDone={afterAction} onError={setError} />}
       {tab === 'reports' && <ReportsTab onDone={afterAction} onError={setError} />}
       {tab === 'users' && <UsersTab onDone={afterAction} onError={setError} />}
       {tab === 'audit' && <AuditTab onError={setError} />}

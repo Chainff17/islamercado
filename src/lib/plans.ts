@@ -53,6 +53,19 @@ export interface SellerStatus {
   blocked_listings?: number
   /** Denuncias abiertas (solo admin) */
   open_reports?: number
+  /** Anuncios esperando revisión (solo admin) */
+  moderation_queue?: number
+  /** Vendedor verificado por el equipo */
+  verified?: boolean
+  /** Sus anuncios se publican sin revisión previa */
+  trusted?: boolean
+  /** Cuenta con menos de 7 días y sin verificar (límites más bajos) */
+  is_new?: boolean
+  /** Tiene teléfono en el perfil (obligatorio para vender) */
+  has_phone?: boolean
+  /** Anuncios propios en revisión / rechazados */
+  review_listings?: number
+  rejected_listings?: number
   subscription: Subscription | null
   pending: Subscription | null
   last: Subscription | null

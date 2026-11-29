@@ -5,8 +5,10 @@ import { useAuth } from '../context/AuthContext'
 import { Alert } from '../components/Pagination'
 import { PasswordInput, PasswordStrength } from '../components/Security'
 import { authErrorEs, checkPassword, maskEmail } from '../lib/authSecurity'
+import { Captcha, CAPTCHA_WAIT } from '../components/Captcha'
+import { CAPTCHA_ENABLED } from '../lib/captcha'
 
-const RESERVED = /^(admin|administra|islamercado|isla_mercado|soporte|moderador|staff|oficial)/i
+const RESERVED = /^(admin|administra|islamercado|isla_mercado|soporte|moderador|staff|oficial|verificad)/i
 
 export default function Register() {
   const { signUp, resendConfirmation } = useAuth()
@@ -16,6 +18,8 @@ export default function Register() {
   const [loading, setLoading] = useState(false)
   const [sentTo, setSentTo] = useState('')
   const [resent, setResent] = useState('')
+  const [captcha, setCaptcha] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((prev) => ({ ...prev, [key]: value }))
@@ -33,27 +37,32 @@ export default function Register() {
     if (!pw.ok) return setError(`La contraseña no es segura: ${pw.issues.join(', ').toLowerCase()}.`)
     if (form.password !== form.confirm) return setError('Las contraseñas no coinciden.')
     if (!form.terms) return setError('Debes aceptar las normas de la comunidad.')
+    if (CAPTCHA_ENABLED && !captcha) return setError(CAPTCHA_WAIT)
 
     setLoading(true)
     try {
-      const { needsConfirmation } = await signUp(email, form.password, username)
+      const { needsConfirmation } = await signUp(email, form.password, username, captcha ?? undefined)
       if (needsConfirmation) setSentTo(email)
       else navigate('/')
     } catch (err) {
       setError(authErrorEs(err, 'No se pudo crear la cuenta.'))
     } finally {
       setLoading(false)
+      setCaptchaReset((n) => n + 1)
     }
   }
 
   async function resend() {
     setResent('')
     setError('')
+    if (CAPTCHA_ENABLED && !captcha) return setError(CAPTCHA_WAIT)
     try {
-      await resendConfirmation(sentTo)
+      await resendConfirmation(sentTo, captcha ?? undefined)
       setResent('Listo, te enviamos otro correo.')
     } catch (err) {
       setError(authErrorEs(err))
+    } finally {
+      setCaptchaReset((n) => n + 1)
     }
   }
 
@@ -74,6 +83,7 @@ export default function Register() {
             <li>El enlace vence en 1 hora.</li>
             <li>Si ya tenías cuenta con este correo, inicia sesión o recupera tu contraseña.</li>
           </ul>
+          <Captcha onToken={setCaptcha} resetKey={captchaReset} />
           {resent && <Alert kind="success">{resent}</Alert>}
           {error && <Alert kind="error">{error}</Alert>}
           <button type="button" className="btn btn-outline btn-block" onClick={resend}>
@@ -140,6 +150,8 @@ export default function Register() {
             serán suspendidas.
           </span>
         </label>
+
+        <Captcha onToken={setCaptcha} resetKey={captchaReset} />
 
         {error && <Alert kind="error">{error}</Alert>}
 

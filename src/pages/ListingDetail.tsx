@@ -14,7 +14,7 @@ import { LoadingBlock, EmptyState, Alert } from '../components/Pagination'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { PlanBadge, useSellerBadges } from '../components/PlanBadge'
-import { ReportButton, SafetyTips } from '../components/Security'
+import { ReportButton, SafetyTips, VerifiedBadge } from '../components/Security'
 
 export default function ListingDetail() {
   const { id } = useParams<{ id: string }>()
@@ -75,7 +75,7 @@ export default function ListingDetail() {
         setLoading(false)
 
         const [sel, rv, cat, rel, sales] = await Promise.all([
-          supabase.from('profiles').select('id, username, phone, avatar_url, created_at').eq('id', l.seller_id).maybeSingle(),
+          supabase.from('profiles').select('id, username, phone, avatar_url, created_at, verified_at').eq('id', l.seller_id).maybeSingle(),
           supabase.from('reviews').select('id, author_id, seller_id, rating, comment, created_at, updated_at').eq('seller_id', l.seller_id).order('created_at', { ascending: false }),
           supabase.from('categories').select('id, slug, name, icon').eq('id', l.category_id).maybeSingle(),
           supabase.from('listings').select(LISTING_SELECT).eq('status', 'active').eq('category_id', l.category_id).neq('id', l.id).order('views', { ascending: false }).limit(4),
@@ -200,6 +200,18 @@ export default function ListingDetail() {
         <span className="crumb-current">{listing.title}</span>
       </nav>
 
+      {!listing.blocked_at && listing.moderation_status === 'pending' && (
+        <Alert kind="info">
+          <strong>Anuncio en revisión.</strong> Todavía no es visible para los compradores: el equipo de IslaMercado lo
+          revisará en breve. {listing.moderation_note ? `(${listing.moderation_note})` : ''}
+        </Alert>
+      )}
+      {!listing.blocked_at && listing.moderation_status === 'rejected' && (
+        <Alert kind="error">
+          <strong>Anuncio rechazado.</strong> Motivo: {listing.moderation_note || 'incumple las normas de publicación'}.{' '}
+          <Link to={`/editar/${listing.id}`}>Corrígelo</Link> y se enviará de nuevo a revisión.
+        </Alert>
+      )}
       {listing.blocked_at && (
         <Alert kind="error">
           <strong>Anuncio bloqueado por moderación.</strong> Motivo: {listing.blocked_reason || 'incumple las normas'}. No es
@@ -403,6 +415,7 @@ export default function ListingDetail() {
                 <span className="grow">
                   <span className="seller-name">
                     {seller.username || 'Vendedor'} <PlanBadge badge={badges[seller.id]} size="sm" />
+                    <VerifiedBadge verified={!!seller.verified_at} size="sm" />
                   </span>
                   <span className="muted small">{sellerSales} anuncios · desde {formatDate(seller.created_at)}</span>
                 </span>

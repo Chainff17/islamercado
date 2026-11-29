@@ -117,11 +117,15 @@ o como *variables* del repositorio en GitHub, esos valores tienen prioridad.
 
 | Campo | Valor |
 | --- | --- |
-| Proyecto | `chain` |
-| Ref | `xaumytmotnokdqbnxjgx` |
-| Región | `us-west-2` |
-| API URL | `https://xaumytmotnokdqbnxjgx.supabase.co` |
-| Base de datos | `db.xaumytmotnokdqbnxjgx.supabase.co` (Postgres 17) |
+| Proyecto | `IslaMercado` |
+| Ref | `qkyffagepdpkfwodjwzc` |
+| Región | `us-east-1` |
+| API URL | `https://qkyffagepdpkfwodjwzc.supabase.co` |
+| Base de datos | `db.qkyffagepdpkfwodjwzc.supabase.co` (Postgres 17) |
+
+> El proyecto anterior (`chain`, ref `xaumytmotnokdqbnxjgx`) se conserva como copia de seguridad.
+> Para levantar el esquema en un proyecto vacío aplica, en orden, todos los archivos de
+> `supabase/migrations/` (empezando por `20261126000000_base_schema.sql`).
 
 > ⚠️ **Este Supabase es distinto al del "Gestor de Transferencias y pagos".**
 > Cada proyecto tiene su propio `project_ref`, sus propias API keys y sus propias tablas.

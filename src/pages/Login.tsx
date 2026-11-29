@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Alert } from '../components/Pagination'
 import { MfaChallenge, PasswordInput } from '../components/Security'
+import { Captcha, CAPTCHA_WAIT } from '../components/Captcha'
+import { CAPTCHA_ENABLED } from '../lib/captcha'
 import { authErrorEs } from '../lib/authSecurity'
 
 export default function Login() {
@@ -15,6 +17,8 @@ export default function Login() {
   const [info, setInfo] = useState('')
   const [loading, setLoading] = useState(false)
   const [mfa, setMfa] = useState(false)
+  const [captcha, setCaptcha] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -22,9 +26,10 @@ export default function Login() {
     setInfo('')
     setUnconfirmed(false)
     setNotice('')
+    if (CAPTCHA_ENABLED && !captcha) return setError(CAPTCHA_WAIT)
     setLoading(true)
     try {
-      const { mfaRequired } = await signIn(email.trim(), password)
+      const { mfaRequired } = await signIn(email.trim(), password, captcha ?? undefined)
       if (mfaRequired) setMfa(true)
       else navigate('/')
     } catch (err) {
@@ -33,17 +38,21 @@ export default function Login() {
       setError(authErrorEs(err, 'No se pudo iniciar sesión.'))
     } finally {
       setLoading(false)
+      setCaptchaReset((n) => n + 1)
     }
   }
 
   async function resend() {
     setError('')
+    if (CAPTCHA_ENABLED && !captcha) return setError(CAPTCHA_WAIT)
     try {
-      await resendConfirmation(email.trim())
+      await resendConfirmation(email.trim(), captcha ?? undefined)
       setUnconfirmed(false)
       setInfo('Te enviamos un nuevo enlace de confirmación. Revisa tu correo (y la carpeta de spam).')
     } catch (err) {
       setError(authErrorEs(err))
+    } finally {
+      setCaptchaReset((n) => n + 1)
     }
   }
 
@@ -88,6 +97,8 @@ export default function Login() {
           </span>
           <PasswordInput value={password} onChange={setPassword} />
         </label>
+
+        <Captcha onToken={setCaptcha} resetKey={captchaReset} />
 
         {error && (
           <Alert kind="error">

@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 /**
- * Configuración PÚBLICA del proyecto Supabase de islamercado ("chain", ref xaumytmotnokdqbnxjgx).
+ * Configuración PÚBLICA del proyecto Supabase de islamercado ("IslaMercado", ref qkyffagepdpkfwodjwzc).
  *
  * La clave `anon` está pensada para usarse en el navegador: viaja dentro del JavaScript
  * publicado en cualquier caso, y la seguridad de los datos la garantizan las políticas RLS
@@ -13,9 +13,9 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
  * Para usar otro proyecto, define VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY en `.env`
  * o como variables del repositorio en GitHub (Settings → Secrets and variables → Actions → Variables).
  */
-const PUBLIC_SUPABASE_URL = 'https://xaumytmotnokdqbnxjgx.supabase.co'
+const PUBLIC_SUPABASE_URL = 'https://qkyffagepdpkfwodjwzc.supabase.co'
 const PUBLIC_SUPABASE_ANON_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhhdW15dG1vdG5va2RxYm54amd4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyMTI1NjEsImV4cCI6MjExMDc4ODU2MX0.5TYJVNVvx2fh4wbZ47woGbkgPcK9i4zmBqGzjQ7dQBg'
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFreWZmYWdlcGRwa2Z3b2Rqd3pjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDY2MzAsImV4cCI6MjExMTM4MjYzMH0.sSyVqq6MUmQAINoI6M4nKA3yjdA40_Jo_hwNkyw9lT4'
 
 /** Ignora valores vacíos o plantillas sin completar de .env.example */
 function pick(value: string | undefined, fallback: string): string {
