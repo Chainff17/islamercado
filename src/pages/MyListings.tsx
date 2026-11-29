@@ -143,6 +143,14 @@ export default function MyListings() {
                   <span className="status-pill st-blocked" title={l.blocked_reason ?? ''}>
                     Bloqueado: {l.blocked_reason || 'incumple las normas'}
                   </span>
+                ) : l.moderation_status === 'pending' ? (
+                  <span className="status-pill st-review" title={l.moderation_note ?? ''}>
+                    En revisión · aún no es público
+                  </span>
+                ) : l.moderation_status === 'rejected' ? (
+                  <span className="status-pill st-blocked" title={l.moderation_note ?? ''}>
+                    Rechazado: {l.moderation_note || 'revisa las normas'} — edítalo para enviarlo de nuevo
+                  </span>
                 ) : (
                   <span className={`status-pill st-${l.status}`}>{STATUS_LABEL[l.status] ?? l.status}</span>
                 )}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
-import { AlertTriangle, Eye, EyeOff, Flag, ShieldAlert, ShieldCheck, X } from 'lucide-react'
+import { AlertTriangle, BadgeCheck, Eye, EyeOff, Flag, ShieldAlert, ShieldCheck, X } from 'lucide-react'
 import { supabase, INITIAL_URL_HASH } from '../lib/supabase'
 import { checkPassword } from '../lib/authSecurity'
 import { useAuth } from '../context/AuthContext'
@@ -346,7 +346,7 @@ export function TwoFactorPanel({ highlight = false }: { highlight?: boolean }) {
       </p>
       {highlight && verified.length === 0 && (
         <Alert kind="error">
-          <AlertTriangle size={14} /> Eres administrador: activa la verificación en 2 pasos para proteger el panel.
+          <AlertTriangle size={14} /> Eres administrador: la verificación en 2 pasos es obligatoria para usar el panel.
         </Alert>
       )}
       {factors === null ? (
@@ -445,4 +445,96 @@ export function MfaChallenge({ onDone, title, children }: { onDone: () => void; 
       </button>
     </form>
   )
+}
+
+/** Insignia de vendedor verificado por el equipo de IslaMercado */
+export function VerifiedBadge({ verified, size = 'md' }: { verified: boolean; size?: 'sm' | 'md' }) {
+  if (!verified)
+    return size === 'sm' ? (
+      <span className="unverified-note" title="El equipo todavía no ha comprobado el teléfono y la identidad de este vendedor">
+        Sin verificar
+      </span>
+    ) : null
+  return (
+    <span className={`verified-chip ${size === 'sm' ? 'is-sm' : ''}`} title="Teléfono e identidad comprobados por el equipo de IslaMercado">
+      <BadgeCheck size={size === 'sm' ? 12 : 14} /> Verificado
+    </span>
+  )
+}
+
+/* ───────────────────────── Cierre de sesión por inactividad ───────────────────────── */
+
+const IDLE_KEY = 'im_last_activity'
+/** Minutos sin actividad antes de cerrar la sesión */
+export const IDLE_MINUTES = { user: 120, admin: 15 }
+
+/**
+ * Cierra la sesión tras un tiempo sin usar la web (también si se cerró la pestaña y se vuelve más tarde).
+ * Administradores: 15 minutos. Resto: 2 horas. La actividad se comparte entre pestañas.
+ */
+export function IdleLogout() {
+  const { user, signOut, setNotice } = useAuth()
+  const { adminRole } = useSeller()
+  const limitMs = (adminRole ? IDLE_MINUTES.admin : IDLE_MINUTES.user) * 60_000
+
+  useEffect(() => {
+    if (!user) return
+    let lastWrite = 0
+    const now = () => Date.now()
+    const read = () => Number(localStorage.getItem(IDLE_KEY) || 0)
+    const touch = () => {
+      const t = now()
+      if (t - lastWrite < 15_000) return
+      lastWrite = t
+      try {
+        localStorage.setItem(IDLE_KEY, String(t))
+      } catch {
+        /* modo privado */
+      }
+    }
+    const check = () => {
+      const last = read()
+      if (last && now() - last > limitMs) {
+        localStorage.removeItem(IDLE_KEY)
+        signOut()
+          .catch(() => {})
+          .finally(() =>
+            setNotice(
+              `Cerramos tu sesión tras ${adminRole ? IDLE_MINUTES.admin + ' minutos' : IDLE_MINUTES.user / 60 + ' horas'} sin actividad, para proteger tu cuenta. Vuelve a entrar cuando quieras.`,
+            ),
+          )
+      }
+    }
+    // Al volver a abrir la web: si pasó demasiado tiempo, se cierra la sesión.
+    // Un inicio de sesión reciente cuenta como actividad (evita cerrar justo después de entrar).
+    let cancelled = false
+    supabase.auth.getSession().then(({ data }) => {
+      if (cancelled) return
+      const signedIn = Date.parse(data.session?.user?.last_sign_in_at ?? '') || 0
+      if (signedIn > read()) {
+        try {
+          localStorage.setItem(IDLE_KEY, String(signedIn))
+        } catch {
+          /* modo privado */
+        }
+      }
+      check()
+      touch()
+    })
+    const events = ['pointerdown', 'keydown', 'scroll', 'touchstart', 'mousemove'] as const
+    events.forEach((e) => window.addEventListener(e, touch, { passive: true }))
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') check()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    const id = window.setInterval(check, 30_000)
+    return () => {
+      cancelled = true
+      events.forEach((e) => window.removeEventListener(e, touch))
+      document.removeEventListener('visibilitychange', onVisible)
+      window.clearInterval(id)
+    }
+  }, [user, limitMs, adminRole, signOut, setNotice])
+
+  return null
 }

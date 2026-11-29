@@ -5,6 +5,8 @@ import { useAuth } from '../context/AuthContext'
 import { Alert } from '../components/Pagination'
 import { PasswordInput, PasswordStrength } from '../components/Security'
 import { authErrorEs, checkPassword, maskEmail } from '../lib/authSecurity'
+import { Captcha, CAPTCHA_WAIT } from '../components/Captcha'
+import { CAPTCHA_ENABLED } from '../lib/captcha'
 
 /** /recuperar — pide el correo y luego el código del correo + la contraseña nueva. */
 export default function RecoverPassword() {
@@ -18,21 +20,25 @@ export default function RecoverPassword() {
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
   const [busy, setBusy] = useState(false)
+  const [captcha, setCaptcha] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
 
   async function sendEmail(e?: FormEvent) {
     e?.preventDefault()
     setError('')
     setInfo('')
     setNotice('')
+    if (CAPTCHA_ENABLED && !captcha) return setError(CAPTCHA_WAIT)
     setBusy(true)
     try {
-      await requestPasswordReset(email.trim().toLowerCase())
+      await requestPasswordReset(email.trim().toLowerCase(), captcha ?? undefined)
       setStep('code')
       setInfo(`Si existe una cuenta con ${maskEmail(email.trim())}, te llegará un correo con un enlace y un código.`)
     } catch (err) {
       setError(authErrorEs(err, 'No se pudo enviar el correo.'))
     } finally {
       setBusy(false)
+      setCaptchaReset((n) => n + 1)
     }
   }
 
@@ -69,6 +75,7 @@ export default function RecoverPassword() {
             <span>Correo electrónico</span>
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@correo.com" autoComplete="email" required />
           </label>
+          <Captcha onToken={setCaptcha} resetKey={captchaReset} />
           {error && <Alert kind="error">{error}</Alert>}
           <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={busy}>
             {busy ? 'Enviando…' : 'Enviar instrucciones'}
@@ -111,7 +118,7 @@ export default function RecoverPassword() {
           </button>
           <p className="auth-foot">
             ¿No llegó?{' '}
-            <button type="button" className="link-btn" onClick={() => sendEmail()} disabled={busy}>
+            <button type="button" className="link-btn" onClick={() => (CAPTCHA_ENABLED ? setStep('email') : sendEmail())} disabled={busy}>
               Reenviar
             </button>{' '}
             · <button type="button" className="link-btn" onClick={() => setStep('email')}>Cambiar correo</button>

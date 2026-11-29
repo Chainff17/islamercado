@@ -212,6 +212,26 @@ export default function NewListing() {
     )
   }
 
+  if (!editId && sellerStatus && sellerStatus.has_phone === false) {
+    return (
+      <div className="page new-listing">
+        <div className="panel plan-gate">
+          <span className="plan-gate-icon">
+            <Lock size={26} />
+          </span>
+          <h1>Añade tu teléfono para vender</h1>
+          <p className="muted">
+            Para evitar estafas, todos los vendedores de IslaMercado deben tener un teléfono o WhatsApp de contacto. Así
+            los compradores pueden comprobar con quién tratan.
+          </p>
+          <Link to="/perfil" className="btn btn-primary btn-lg">
+            Ir a Mi perfil
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="page new-listing">
       <div className="page-head">
@@ -224,6 +244,13 @@ export default function NewListing() {
               : 'Buenas fotos y una descripción clara venden más rápido.'}
         </p>
       </div>
+      {!isAdmin && sellerStatus && sellerStatus.trusted === false && (
+        <Alert kind="info">
+          <strong>Revisión antes de publicar:</strong> como vendedor nuevo, tus anuncios los revisa el equipo antes de
+          mostrarse (normalmente en pocas horas). Los vendedores verificados publican al instante.
+          {sellerStatus.is_new ? ' Durante tu primera semana puedes publicar hasta 3 anuncios al día.' : ''}
+        </Alert>
+      )}
       {atListingLimit && (
         <Alert kind="info">
           Ya tienes {sellerStatus?.active_listings} anuncios activos, el máximo de tu plan {plan?.name}.{' '}

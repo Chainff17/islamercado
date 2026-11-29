@@ -33,16 +33,18 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          # Opcional: si defines estas variables del repositorio (Settings → Secrets and
-          # variables → Actions → Variables) se usan; si no, la app usa la configuración
-          # pública del proyecto definida en src/lib/supabase.ts.
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          # La URL y la clave anon del proyecto Supabase (IslaMercado, qkyffagepdpkfwodjwzc) están
+          # en src/lib/supabase.ts. No se leen de variables del repositorio para que una variable
+          # antigua no pueda apuntar la web al proyecto equivocado.
+          # Opcional: Site Key pública de Cloudflare Turnstile (anti-bots). Settings → Secrets and
+          # variables → Actions → Variables → VITE_TURNSTILE_SITE_KEY.
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
 
       - name: Verificar build
         run: |
           test -f dist/index.html
           test -f dist/404.html
+          grep -rq "qkyffagepdpkfwodjwzc" dist/assets || (echo "El build no apunta al proyecto Supabase IslaMercado" && exit 1)
           ls dist/assets/*.js > /dev/null
           grep -q "supabase.co" dist/assets/index-*.js
           echo "Build OK"

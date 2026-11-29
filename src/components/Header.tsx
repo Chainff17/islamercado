@@ -123,7 +123,8 @@ export default function Header() {
 
   const pendingReviews = isAdmin ? sellerStatus?.pending_reviews ?? 0 : 0
   const openReports = isAdmin ? sellerStatus?.open_reports ?? 0 : 0
-  const totalNotifs = counts.messages + counts.sales + counts.questions + pendingReviews + openReports
+  const reviewQueue = isAdmin ? sellerStatus?.moderation_queue ?? 0 : 0
+  const totalNotifs = counts.messages + counts.sales + counts.questions + pendingReviews + openReports + reviewQueue
   const displayName = profile?.username || user?.email?.split('@')[0] || 'Mi cuenta'
 
   return (
@@ -188,6 +189,7 @@ export default function Header() {
                   <NotifItem to="/mis-ventas" icon={<Receipt size={17} />} label="Ventas por confirmar" n={counts.sales} />
                   <NotifItem to="/mis-publicaciones" icon={<HelpCircle size={17} />} label="Preguntas sin responder" n={counts.questions} />
                   {isAdmin && <NotifItem to="/admin" icon={<ShieldCheck size={17} />} label="Pagos de planes por aprobar" n={pendingReviews} />}
+                  {isAdmin && <NotifItem to="/admin?tab=review" icon={<ShieldCheck size={17} />} label="Anuncios esperando revisión" n={reviewQueue} />}
                   {isAdmin && <NotifItem to="/admin?tab=reports" icon={<Flag size={17} />} label="Denuncias por revisar" n={openReports} />}
                   {totalNotifs === 0 && <p className="menu-empty">Estás al día. ¡Nada pendiente!</p>}
                 </div>

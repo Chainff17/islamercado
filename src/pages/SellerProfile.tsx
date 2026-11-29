@@ -8,6 +8,7 @@ import { Stars, ReviewItem } from '../components/Stars'
 import { LoadingBlock, EmptyState } from '../components/Pagination'
 import { ReportButton } from '../components/Security'
 import { PlanBadge, useSellerBadges } from '../components/PlanBadge'
+import { VerifiedBadge } from '../components/Security'
 
 export default function SellerProfile() {
   const { id } = useParams<{ id: string }>()
@@ -24,7 +25,7 @@ export default function SellerProfile() {
     Promise.all([
       supabase
         .from('profiles')
-        .select('id, username, phone, avatar_url, created_at')
+        .select('id, username, phone, avatar_url, created_at, verified_at')
         .eq('id', id)
         .single(),
       supabase
@@ -77,6 +78,7 @@ export default function SellerProfile() {
         <div className="seller-header-info">
           <h1>
             {seller.username || 'Vendedor'} <PlanBadge badge={badges[seller.id]} />
+            <VerifiedBadge verified={!!seller.verified_at} />
           </h1>
           <div className="seller-header-meta">
             <Stars value={avg} size="md" />

@@ -21,11 +21,11 @@ interface AuthContextValue {
   profile: Profile | null
   loading: boolean
   /** mfaRequired = la cuenta tiene verificación en 2 pasos y falta introducir el código */
-  signIn: (email: string, password: string) => Promise<{ mfaRequired: boolean }>
+  signIn: (email: string, password: string, captchaToken?: string) => Promise<{ mfaRequired: boolean }>
   /** needsConfirmation = hay que confirmar el correo antes de entrar */
-  signUp: (email: string, password: string, username: string) => Promise<{ needsConfirmation: boolean }>
-  resendConfirmation: (email: string) => Promise<void>
-  requestPasswordReset: (email: string) => Promise<void>
+  signUp: (email: string, password: string, username: string, captchaToken?: string) => Promise<{ needsConfirmation: boolean }>
+  resendConfirmation: (email: string, captchaToken?: string) => Promise<void>
+  requestPasswordReset: (email: string, captchaToken?: string) => Promise<void>
   verifyRecoveryCode: (email: string, code: string) => Promise<void>
   updatePassword: (password: string) => Promise<void>
   /** Verifica el código TOTP del primer factor y eleva la sesión a AAL2 */
@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadProfile = useCallback(async (uid: string) => {
     const { data } = await supabase
       .from('profiles')
-      .select('id, username, phone, avatar_url, created_at')
+      .select('id, username, phone, avatar_url, created_at, verified_at')
       .eq('id', uid)
       .single()
     return data as Profile | null
@@ -88,8 +88,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [loadProfile])
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+  const signIn = useCallback(async (email: string, password: string, captchaToken?: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } })
     if (error) throw new Error(error.message)
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
     return { mfaRequired: !!aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2' }
@@ -104,13 +104,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (vErr) throw new Error(vErr.message)
   }, [])
 
-  const resendConfirmation = useCallback(async (email: string) => {
-    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: authRedirectUrl() } })
+  const resendConfirmation = useCallback(async (email: string, captchaToken?: string) => {
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: authRedirectUrl(), captchaToken },
+    })
     if (error) throw new Error(error.message)
   }, [])
 
-  const requestPasswordReset = useCallback(async (email: string) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: authRedirectUrl() })
+  const requestPasswordReset = useCallback(async (email: string, captchaToken?: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: authRedirectUrl(), captchaToken })
     if (error) throw new Error(error.message)
   }, [])
 
@@ -129,11 +133,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const clearRecovery = useCallback(() => setRecovery(false), [])
 
   const signUp = useCallback(
-    async (email: string, password: string, username: string) => {
+    async (email: string, password: string, username: string, captchaToken?: string) => {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { username }, emailRedirectTo: authRedirectUrl() },
+        options: { data: { username }, emailRedirectTo: authRedirectUrl(), captchaToken },
       })
       if (error) throw new Error(error.message)
       // Con confirmación obligatoria Supabase no devuelve sesión. Si el correo ya existía,
