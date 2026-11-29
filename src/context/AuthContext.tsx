@@ -98,10 +98,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const verifyMfa = useCallback(async (code: string) => {
     const { data, error } = await supabase.auth.mfa.listFactors()
     if (error) throw new Error(error.message)
-    const factor = data.totp.find((f) => f.status === 'verified')
-    if (!factor) throw new Error('No tienes la verificación en 2 pasos configurada.')
-    const { error: vErr } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code.replace(/\s/g, '') })
-    if (vErr) throw new Error(vErr.message)
+    const totp = data.totp.filter((f) => f.status === 'verified')
+    if (!totp.length) throw new Error('No tienes códigos de 6 dígitos configurados.')
+    // Si hay varias apps de códigos registradas, se prueba con cada una
+    let lastErr = ''
+    for (const factor of totp) {
+      const { error: vErr } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code.replace(/\s/g, '') })
+      if (!vErr) return
+      lastErr = vErr.message
+    }
+    throw new Error(lastErr)
   }, [])
 
   const resendConfirmation = useCallback(async (email: string, captchaToken?: string) => {

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
-import { AlertTriangle, BadgeCheck, Eye, EyeOff, Flag, ShieldAlert, ShieldCheck, X } from 'lucide-react'
+import { AlertTriangle, BadgeCheck, Copy, Eye, EyeOff, Fingerprint, Flag, KeyRound, ShieldAlert, ShieldCheck, X } from 'lucide-react'
 import { supabase, INITIAL_URL_HASH } from '../lib/supabase'
-import { checkPassword } from '../lib/authSecurity'
+import { authErrorEs, checkPassword } from '../lib/authSecurity'
 import { useAuth } from '../context/AuthContext'
 import { useSeller } from '../context/SellerContext'
 import { Alert } from './Pagination'
@@ -271,6 +271,7 @@ export function ReportButton({
 
 interface Factor {
   id: string
+  factor_type: string
   friendly_name?: string | null
   status: string
   created_at: string
@@ -279,61 +280,115 @@ interface Factor {
 export function TwoFactorPanel({ highlight = false }: { highlight?: boolean }) {
   const { refresh } = useSeller()
   const [factors, setFactors] = useState<Factor[] | null>(null)
-  const [enroll, setEnroll] = useState<{ id: string; qr: string; secret: string } | null>(null)
+  const [mode, setMode] = useState<null | 'totp' | 'passkey'>(null)
+  const [enroll, setEnroll] = useState<{ id: string; qr: string; secret: string; uri: string } | null>(null)
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
+  const [copied, setCopied] = useState(false)
+  const passkeySupported = typeof window !== 'undefined' && 'PublicKeyCredential' in window
 
   async function load() {
     const { data, error: err } = await supabase.auth.mfa.listFactors()
     if (err) return setError(err.message)
-    setFactors((data?.all ?? []).filter((f) => f.factor_type === 'totp') as Factor[])
+    setFactors((data?.all ?? []).filter((f) => f.factor_type === 'totp' || f.factor_type === 'webauthn') as Factor[])
   }
   useEffect(() => {
     load()
   }, [])
 
-  async function start() {
+  async function cleanupUnverified() {
+    for (const f of factors ?? []) if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id })
+  }
+
+  async function done(msg: string) {
+    setMode(null)
+    setEnroll(null)
+    setCode('')
+    setOk(msg)
+    await load()
+    await refresh()
+  }
+
+  /* ── Código de 6 dígitos (TOTP) ── */
+  async function startTotp() {
     setError('')
     setOk('')
     setBusy(true)
-    // Borra intentos sin terminar para no acumular factores "unverified"
-    for (const f of factors ?? []) if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id })
-    const { data, error: err } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `IslaMercado ${new Date().toLocaleDateString('es')}` })
+    await cleanupUnverified()
+    const { data, error: err } = await supabase.auth.mfa.enroll({
+      factorType: 'totp',
+      friendlyName: `Códigos · ${deviceName()} · ${new Date().toLocaleString('es')}`,
+      issuer: 'IslaMercado',
+    })
     setBusy(false)
-    if (err || !data) return setError(err?.message ?? 'No se pudo iniciar la configuración.')
-    setEnroll({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret })
+    if (err || !data) return setError(authErrorEs(err, 'No se pudo iniciar la configuración.'))
+    setEnroll({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret, uri: data.totp.uri })
+    setMode('totp')
   }
 
-  async function confirm() {
+  async function confirmTotp() {
     if (!enroll) return
     setError('')
     setBusy(true)
     const { error: err } = await supabase.auth.mfa.challengeAndVerify({ factorId: enroll.id, code: code.replace(/\s/g, '') })
     setBusy(false)
-    if (err) return setError('El código no es correcto. Revisa la hora del teléfono e inténtalo de nuevo.')
-    setEnroll(null)
-    setCode('')
-    setOk('¡Listo! La verificación en 2 pasos está activada.')
-    await load()
-    await refresh()
+    if (err) return setError('El código no es correcto. Comprueba que la hora del teléfono es automática e inténtalo de nuevo.')
+    await done('¡Listo! La verificación en 2 pasos está activada con códigos de 6 dígitos.')
   }
 
-  async function remove(id: string) {
-    if (!window.confirm('¿Desactivar la verificación en 2 pasos? Tu cuenta quedará menos protegida.')) return
+  async function copySecret() {
+    if (!enroll) return
+    try {
+      await navigator.clipboard.writeText(enroll.secret)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      /* el usuario puede copiarla a mano */
+    }
+  }
+
+  /* ── Huella, Face ID o llave (WebAuthn / passkey) ── */
+  async function startPasskey() {
     setError('')
-    const { error: err } = await supabase.auth.mfa.unenroll({ factorId: id })
+    setOk('')
+    setMode('passkey')
+    setBusy(true)
+    await cleanupUnverified()
+    const { error: err } = await supabase.auth.mfa.webauthn.register({
+      friendlyName: `${deviceName()} · ${new Date().toLocaleString('es')}`,
+    })
+    setBusy(false)
+    if (err) {
+      setMode(null)
+      return setError(passkeyErrorEs(err))
+    }
+    await done('¡Listo! A partir de ahora confirmarás que eres tú con la huella, Face ID o el bloqueo de pantalla de este dispositivo.')
+  }
+
+  async function remove(f: Factor) {
+    const others = verified.filter((x) => x.id !== f.id).length
+    const msg = others
+      ? `¿Quitar «${factorLabel(f)}»? Seguirás protegido con tu otro método.`
+      : '¿Desactivar la verificación en 2 pasos? Tu cuenta quedará menos protegida.'
+    if (!window.confirm(msg)) return
+    setError('')
+    setOk('')
+    const { error: err } = await supabase.auth.mfa.unenroll({ factorId: f.id })
     if (err)
       return setError(
-        /aal2/i.test(err.message) ? 'Para desactivarla, cierra sesión y vuelve a entrar usando tu código de 6 dígitos.' : err.message,
+        /aal2/i.test(err.message) ? 'Para quitarlo, cierra sesión y vuelve a entrar confirmando con tu verificación en 2 pasos.' : err.message,
       )
-    setOk('Verificación en 2 pasos desactivada.')
+    setOk(others ? 'Método quitado.' : 'Verificación en 2 pasos desactivada.')
     await load()
     await refresh()
   }
 
   const verified = (factors ?? []).filter((f) => f.status === 'verified')
+  const hasPasskey = verified.some((f) => f.factor_type === 'webauthn')
+  const hasTotp = verified.some((f) => f.factor_type === 'totp')
+  const mobile = typeof navigator !== 'undefined' && /iphone|ipad|android/i.test(navigator.userAgent)
 
   return (
     <div className={`card security-card ${highlight && verified.length === 0 ? 'security-warn' : ''}`}>
@@ -341,60 +396,136 @@ export function TwoFactorPanel({ highlight = false }: { highlight?: boolean }) {
         <ShieldCheck size={18} /> Verificación en 2 pasos
       </h3>
       <p className="muted small">
-        Además de tu contraseña, te pediremos un código de 6 dígitos de una app como Google Authenticator, Microsoft
-        Authenticator o Aegis. Así nadie puede entrar aunque descubra tu contraseña.
+        Además de tu contraseña, al entrar confirmarás que eres tú. Así nadie puede usar tu cuenta aunque descubra tu
+        contraseña. Elige el método que te resulte más cómodo — puedes activar varios.
       </p>
       {highlight && verified.length === 0 && (
         <Alert kind="error">
           <AlertTriangle size={14} /> Eres administrador: la verificación en 2 pasos es obligatoria para usar el panel.
         </Alert>
       )}
+
       {factors === null ? (
         <p className="muted small">Cargando…</p>
-      ) : verified.length > 0 ? (
-        <div className="mfa-on">
-          <span className="status-pill st-active">Activada</span>
-          {verified.map((f) => (
-            <div key={f.id} className="mfa-row">
-              <span>{f.friendly_name || 'App de autenticación'}</span>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => remove(f.id)}>
-                Desactivar
+      ) : (
+        <>
+          {verified.length > 0 && (
+            <div className="mfa-on">
+              <span className="status-pill st-active">Activada</span>
+              {verified.map((f) => (
+                <div key={f.id} className="mfa-row">
+                  <span className="mfa-row-name">
+                    {f.factor_type === 'webauthn' ? <Fingerprint size={16} /> : <KeyRound size={16} />}
+                    {factorLabel(f)}
+                  </span>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => remove(f)}>
+                    Quitar
+                  </button>
+                </div>
+              ))}
+              {verified.length === 1 && (
+                <p className="muted small">
+                  Consejo: añade un segundo método (por ejemplo en otro dispositivo) por si pierdes o cambias el teléfono.
+                </p>
+              )}
+            </div>
+          )}
+
+          {mode === 'totp' && enroll ? (
+            <div className="mfa-enroll">
+              {mobile && (
+                <>
+                  <p className="small">
+                    <strong>1.</strong> Toca el botón: tu teléfono abrirá su gestor de contraseñas o tu app de códigos para
+                    guardar IslaMercado.
+                  </p>
+                  <a className="btn btn-outline btn-block" href={enroll.uri}>
+                    <KeyRound size={16} /> Añadir a este teléfono
+                  </a>
+                  <p className="muted small">Si no se abre nada, usa el código QR desde otro dispositivo o copia la clave de abajo.</p>
+                </>
+              )}
+              {!mobile && (
+                <p className="small">
+                  <strong>1.</strong> Escanea este código QR con la cámara del móvil o con tu app de códigos:
+                </p>
+              )}
+              <img src={enroll.qr} alt="Código QR para guardar IslaMercado en tu app de códigos" width={180} height={180} />
+              <p className="muted small">
+                ¿Prefieres escribirla? Clave: <code className="mfa-secret">{enroll.secret}</code>{' '}
+                <button type="button" className="btn btn-ghost btn-sm" onClick={copySecret}>
+                  <Copy size={14} /> {copied ? 'Copiada' : 'Copiar'}
+                </button>
+              </p>
+              <details className="mfa-apps">
+                <summary>¿Dónde guardo el código? (no hace falta Google Authenticator)</summary>
+                <ul>
+                  <li>
+                    <strong>iPhone / iPad:</strong> ya viene incluido. Al tocar «Añadir a este teléfono» se guarda en la app
+                    <em> Contraseñas</em> (o en Ajustes → Contraseñas). En un iPhone sin el botón: abre la cámara y apunta al QR.
+                  </li>
+                  <li>
+                    <strong>Gestores de contraseñas:</strong> Bitwarden, 1Password, Proton Pass, Dashlane, Keeper, Samsung Pass…
+                  </li>
+                  <li>
+                    <strong>Apps de códigos:</strong> Microsoft Authenticator, Authy, 2FAS, Aegis, FreeOTP, Ente Auth, o
+                    Google Authenticator.
+                  </li>
+                </ul>
+              </details>
+              <p className="small">
+                <strong>2.</strong> Escribe el código de 6 dígitos que te muestra:
+              </p>
+              <div className="mfa-code-row">
+                <input
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                  placeholder="123456"
+                  className="otp-input"
+                />
+                <button type="button" className="btn btn-primary" onClick={confirmTotp} disabled={busy || code.length !== 6}>
+                  Activar
+                </button>
+                <button type="button" className="btn btn-ghost" onClick={() => (setMode(null), setEnroll(null))}>
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          ) : mode === 'passkey' ? (
+            <p className="muted small">Sigue las indicaciones de tu dispositivo (huella, Face ID, PIN o llave de seguridad)…</p>
+          ) : (
+            <div className="mfa-options">
+              <p className="small mfa-options-title">{verified.length ? 'Añadir otro método' : 'Elige cómo quieres confirmar que eres tú'}</p>
+              {passkeySupported && (
+                <button type="button" className="mfa-option" onClick={startPasskey} disabled={busy}>
+                  <Fingerprint size={22} />
+                  <span>
+                    <strong>Huella, Face ID o bloqueo de pantalla</strong>
+                    <span className="muted small">
+                      {hasPasskey
+                        ? 'Añade otro dispositivo (otro móvil, tu ordenador o una llave de seguridad).'
+                        : 'Lo más fácil: usa el desbloqueo de tu móvil u ordenador. No hay que instalar nada.'}
+                    </span>
+                  </span>
+                </button>
+              )}
+              <button type="button" className="mfa-option" onClick={startTotp} disabled={busy}>
+                <KeyRound size={22} />
+                <span>
+                  <strong>Código de 6 dígitos</strong>
+                  <span className="muted small">
+                    {hasTotp
+                      ? 'Añade otra app o dispositivo de códigos.'
+                      : 'Con el gestor de contraseñas del iPhone, Bitwarden, Microsoft Authenticator, Authy u otra app de códigos.'}
+                  </span>
+                </span>
               </button>
             </div>
-          ))}
-        </div>
-      ) : enroll ? (
-        <div className="mfa-enroll">
-          <ol>
-            <li>Abre tu app de autenticación y escanea este código QR.</li>
-            <li>Escribe el código de 6 dígitos que aparece en la app.</li>
-          </ol>
-          <img src={enroll.qr} alt="Código QR para la app de autenticación" width={180} height={180} />
-          <p className="muted small">
-            ¿No puedes escanear? Introduce esta clave: <code className="mfa-secret">{enroll.secret}</code>
-          </p>
-          <div className="mfa-code-row">
-            <input
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-              placeholder="123456"
-              className="otp-input"
-            />
-            <button type="button" className="btn btn-primary" onClick={confirm} disabled={busy || code.length !== 6}>
-              Activar
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => setEnroll(null)}>
-              Cancelar
-            </button>
-          </div>
-        </div>
-      ) : (
-        <button type="button" className="btn btn-primary" onClick={start} disabled={busy}>
-          {busy ? 'Preparando…' : 'Activar verificación en 2 pasos'}
-        </button>
+          )}
+        </>
       )}
       {error && <Alert kind="error">{error}</Alert>}
       {ok && <Alert kind="success">{ok}</Alert>}
@@ -402,12 +533,56 @@ export function TwoFactorPanel({ highlight = false }: { highlight?: boolean }) {
   )
 }
 
-/** Pide el código TOTP para elevar la sesión (login o acceso al panel). */
+function deviceName(): string {
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
+  if (/iphone/i.test(ua)) return 'iPhone'
+  if (/ipad/i.test(ua)) return 'iPad'
+  if (/android/i.test(ua)) return 'Android'
+  if (/macintosh|mac os/i.test(ua)) return 'Mac'
+  if (/windows/i.test(ua)) return 'Windows'
+  if (/linux/i.test(ua)) return 'Linux'
+  return 'Dispositivo'
+}
+
+function factorLabel(f: Factor): string {
+  // friendly_name: «Códigos · iPhone · fecha» o «iPhone · fecha»
+  const parts = (f.friendly_name || '').split(' · ').filter((x) => x && x !== 'Códigos')
+  const device = parts.length > 1 ? parts[0] : parts[0] && !/\d/.test(parts[0]) ? parts[0] : ''
+  const kind = f.factor_type === 'webauthn' ? 'Huella / Face ID' : 'Código de 6 dígitos'
+  return device ? `${kind} · ${device}` : kind
+}
+
+function passkeyErrorEs(err: unknown): string {
+  const e = err as { name?: string; code?: string; message?: string }
+  const msg = `${e?.name ?? ''} ${e?.code ?? ''} ${e?.message ?? ''}`
+  if (/NotAllowed|cancel|abort|timed? ?out/i.test(msg))
+    return 'Se canceló o se agotó el tiempo. Inténtalo de nuevo y confirma con tu huella, Face ID o PIN.'
+  if (/InvalidState|already registered|excludeCredentials/i.test(msg))
+    return 'Este dispositivo ya está registrado en tu cuenta.'
+  if (/not.?enabled|disabled|webauthn_enroll|unsupported factor|factor type/i.test(msg))
+    return 'Esta opción todavía no está activada en IslaMercado. Usa de momento el código de 6 dígitos.'
+  if (/aal2|insufficient/i.test(msg)) return 'Primero confirma con tu método actual: cierra sesión y vuelve a entrar.'
+  if (/NotSupported|SecurityError|rp ?id|origin/i.test(msg))
+    return 'Este navegador o dispositivo no permite usar huella / Face ID aquí. Prueba con el código de 6 dígitos.'
+  return authErrorEs(err, 'No se pudo registrar el dispositivo. Prueba con el código de 6 dígitos.')
+}
+
+/** Pide la verificación en 2 pasos para elevar la sesión (login o acceso al panel). */
 export function MfaChallenge({ onDone, title, children }: { onDone: () => void; title?: string; children?: ReactNode }) {
   const { verifyMfa } = useAuth()
+  const [factors, setFactors] = useState<Factor[] | null>(null)
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    supabase.auth.mfa.listFactors().then(({ data }) => {
+      setFactors(((data?.all ?? []) as Factor[]).filter((f) => f.status === 'verified'))
+    })
+  }, [])
+
+  const passkeys = (factors ?? []).filter((f) => f.factor_type === 'webauthn')
+  const hasTotp = factors === null || factors.some((f) => f.factor_type === 'totp')
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -417,10 +592,19 @@ export function MfaChallenge({ onDone, title, children }: { onDone: () => void; 
       await verifyMfa(code)
       onDone()
     } catch {
-      setError('El código no es correcto o ya venció. Usa el código actual de tu app.')
+      setError('El código no es correcto o ya venció. Usa el código que se muestra ahora mismo.')
     } finally {
       setBusy(false)
     }
+  }
+
+  async function usePasskey(factorId: string) {
+    setError('')
+    setBusy(true)
+    const { error: err } = await supabase.auth.mfa.webauthn.authenticate({ factorId })
+    setBusy(false)
+    if (err) return setError(passkeyErrorEs(err))
+    onDone()
   }
 
   return (
@@ -428,21 +612,36 @@ export function MfaChallenge({ onDone, title, children }: { onDone: () => void; 
       <h2>
         <ShieldCheck size={20} /> {title ?? 'Verificación en 2 pasos'}
       </h2>
-      {children ?? <p className="auth-sub">Abre tu app de autenticación y escribe el código de 6 dígitos.</p>}
-      <input
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        autoFocus
-        maxLength={6}
-        value={code}
-        onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-        placeholder="123456"
-        className="otp-input otp-lg"
-      />
+      {children ?? <p className="auth-sub">Confirma que eres tú para terminar de entrar.</p>}
+      {passkeys.map((f) => (
+        <button key={f.id} type="button" className="btn btn-primary btn-block btn-lg" onClick={() => usePasskey(f.id)} disabled={busy}>
+          <Fingerprint size={18} /> {passkeys.length > 1 ? factorLabel(f) : 'Usar huella / Face ID'}
+        </button>
+      ))}
+      {passkeys.length > 0 && hasTotp && <div className="auth-divider"><span>o con tu código</span></div>}
+      {hasTotp && (
+        <>
+          <p className="muted small">Escribe el código de 6 dígitos que muestra tu gestor de contraseñas o app de códigos.</p>
+          <input
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            autoFocus={passkeys.length === 0}
+            maxLength={6}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+            placeholder="123456"
+            className="otp-input otp-lg"
+          />
+          <button
+            type="submit"
+            className={`btn ${passkeys.length ? 'btn-outline' : 'btn-primary'} btn-block btn-lg`}
+            disabled={busy || code.length !== 6}
+          >
+            {busy ? 'Verificando…' : 'Verificar código'}
+          </button>
+        </>
+      )}
       {error && <Alert kind="error">{error}</Alert>}
-      <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={busy || code.length !== 6}>
-        {busy ? 'Verificando…' : 'Verificar'}
-      </button>
     </form>
   )
 }

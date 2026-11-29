@@ -4785,3 +4785,86 @@ h3 {
     flex-basis: 100%;
   }
 }
+
+/* ───────── Verificación en 2 pasos: varias opciones ───────── */
+.mfa-options {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+.mfa-options-title {
+  margin: 0;
+  font-weight: 600;
+}
+.mfa-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.mfa-option:hover:not(:disabled) {
+  border-color: var(--terra);
+  background: var(--terra-soft);
+}
+.mfa-option:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.mfa-option > svg {
+  flex: none;
+  color: var(--terra);
+  margin-top: 2px;
+}
+.mfa-option > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mfa-row-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mfa-apps {
+  font-size: 0.86rem;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+}
+.mfa-apps summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.mfa-apps ul {
+  margin: 8px 0 2px;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+.mfa-challenge .btn + .btn {
+  margin-top: 8px;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}

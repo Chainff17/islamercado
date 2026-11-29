@@ -1,0 +1,80 @@
+{
+  "confirmation": {
+    "section": "Plantillas",
+    "dashboard_name": "Confirm signup",
+    "subject": "Confirma tu correo en IslaMercado",
+    "file": "confirmation.html"
+  },
+  "invite": {
+    "section": "Plantillas",
+    "dashboard_name": "Invite user",
+    "subject": "Te invitaron a IslaMercado",
+    "file": "invite.html"
+  },
+  "magic_link": {
+    "section": "Plantillas",
+    "dashboard_name": "Magic Link",
+    "subject": "Tu enlace para entrar en IslaMercado",
+    "file": "magic_link.html"
+  },
+  "email_change": {
+    "section": "Plantillas",
+    "dashboard_name": "Change Email Address",
+    "subject": "Confirma tu nuevo correo en IslaMercado",
+    "file": "email_change.html"
+  },
+  "recovery": {
+    "section": "Plantillas",
+    "dashboard_name": "Reset Password",
+    "subject": "Restablece tu contraseña de IslaMercado",
+    "file": "recovery.html"
+  },
+  "reauthentication": {
+    "section": "Plantillas",
+    "dashboard_name": "Reauthentication",
+    "subject": "Tu código de verificación de IslaMercado: {{ .Token }}",
+    "file": "reauthentication.html"
+  },
+  "password_changed_notification": {
+    "section": "Notificaciones de seguridad",
+    "dashboard_name": "Password changed",
+    "subject": "Se cambió la contraseña de tu cuenta de IslaMercado",
+    "file": "password_changed_notification.html"
+  },
+  "email_changed_notification": {
+    "section": "Notificaciones de seguridad",
+    "dashboard_name": "Email address changed",
+    "subject": "Se cambió el correo de tu cuenta de IslaMercado",
+    "file": "email_changed_notification.html"
+  },
+  "phone_changed_notification": {
+    "section": "Notificaciones de seguridad",
+    "dashboard_name": "Phone number changed",
+    "subject": "Se cambió el teléfono de tu cuenta de IslaMercado",
+    "file": "phone_changed_notification.html"
+  },
+  "mfa_factor_enrolled_notification": {
+    "section": "Notificaciones de seguridad",
+    "dashboard_name": "MFA method added",
+    "subject": "Nuevo método de verificación en tu cuenta de IslaMercado",
+    "file": "mfa_factor_enrolled_notification.html"
+  },
+  "mfa_factor_unenrolled_notification": {
+    "section": "Notificaciones de seguridad",
+    "dashboard_name": "MFA method removed",
+    "subject": "Se quitó un método de verificación de tu cuenta de IslaMercado",
+    "file": "mfa_factor_unenrolled_notification.html"
+  },
+  "identity_linked_notification": {
+    "section": "Notificaciones de seguridad",
+    "dashboard_name": "Identity linked",
+    "subject": "Nueva forma de entrar en tu cuenta de IslaMercado",
+    "file": "identity_linked_notification.html"
+  },
+  "identity_unlinked_notification": {
+    "section": "Notificaciones de seguridad",
+    "dashboard_name": "Identity unlinked",
+    "subject": "Se quitó una forma de entrar en tu cuenta de IslaMercado",
+    "file": "identity_unlinked_notification.html"
+  }
+}
