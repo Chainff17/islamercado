@@ -13,6 +13,7 @@ import {
   Sparkles,
   Store,
   X,
+  MessageCircle,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
@@ -59,7 +60,7 @@ function UsageBar({ label, used, max }: { label: string; used: number; max: numb
 }
 
 export default function Plans() {
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const { plans, settings, cupRate, status, plan: currentPlan, isAdmin, loading, refresh } = useSeller()
   const [params, setParams] = useSearchParams()
   const [months, setMonths] = useState<number>(1)
@@ -330,6 +331,18 @@ export default function Plans() {
               <p className="muted small">
                 Importe exacto: <strong>{money(total, currency)}</strong>. Pon tu usuario en el concepto para identificar el pago.
               </p>
+              {adminWa && (
+                <a
+                  className="btn btn-outline btn-sm pay-wa"
+                  href={`https://wa.me/${adminWa}?text=${encodeURIComponent(
+                    `Hola, quiero pagar el plan ${chosen.name} (${months} ${months === 1 ? 'mes' : 'meses'}) de IslaMercado. Mi usuario: ${profile?.username ?? ''}${profile?.user_number ? ` · Nº ${profile.user_number}` : ''}`,
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MessageCircle size={15} /> Escribir al administrador por WhatsApp
+                </a>
+              )}
             </div>
 
             <div className="pay-form">
