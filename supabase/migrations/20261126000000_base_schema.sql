@@ -106,6 +106,12 @@ CREATE POLICY listings_update_own ON public.listings FOR UPDATE TO authenticated
 DROP POLICY IF EXISTS listings_delete_own ON public.listings;
 CREATE POLICY listings_delete_own ON public.listings FOR DELETE TO authenticated USING (auth.uid() = seller_id);
 
+-- Visitas (la migración de seguridad la reemplaza por una versión protegida)
+CREATE OR REPLACE FUNCTION public.increment_listing_views(p_id uuid)
+RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  UPDATE public.listings SET views = views + 1 WHERE id = p_id;
+$$;
+
 -- ── Favoritos ──────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS public.favorites (
   user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
