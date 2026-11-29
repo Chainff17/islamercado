@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { compressImage } from './compress'
 
 const BUCKET = 'listing-images'
 
@@ -28,12 +29,16 @@ export function storageUrl(path: string, width?: number): string {
   return `${supabase.storage.from(BUCKET).getPublicUrl(clean).data.publicUrl}`
 }
 
-export async function uploadImage(file: File, ownerId: string): Promise<string> {
-  const safeName = `${Date.now()}-${file.name.replace(/\s+/g, '-')}`
+/** Comprime la foto en el dispositivo (≈1600 px, WebP) y la sube al bucket de anuncios. */
+export async function uploadImage(original: File, ownerId: string): Promise<string> {
+  const file = await compressImage(original, { maxSide: 1600, quality: 0.8 })
+  if (file.size > 5 * 1024 * 1024) throw new Error(`"${original.name}" sigue pesando más de 5 MB. Prueba con otra foto.`)
+  const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${file.name.replace(/\s+/g, '-')}`
   const path = `${ownerId}/${safeName}`
   const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
-    upsert: true,
+    upsert: false,
     contentType: file.type,
+    cacheControl: '31536000',
   })
   if (error) throw new Error(error.message)
   return path

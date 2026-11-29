@@ -20,6 +20,9 @@ import MyListings from './pages/MyListings'
 import Categories from './pages/Categories'
 import Plans from './pages/Plans'
 import SafetyPage from './pages/Safety'
+import { Privacy, Terms } from './pages/Legal'
+import LiveNotifications from './components/LiveNotifications'
+import InstallPrompt from './components/InstallPrompt'
 import { LoadingBlock } from './components/Pagination'
 import RecoverPassword, { ResetPassword } from './pages/RecoverPassword'
 import { AuthLinkHandler, GlobalNotices, IdleLogout } from './components/Security'
@@ -44,6 +47,8 @@ export default function App() {
       <AuthLinkHandler />
       <IdleLogout />
       <Header />
+      <LiveNotifications />
+      <InstallPrompt />
       <main className="main-content container">
         <GlobalNotices />
         <Suspense fallback={<LoadingBlock />}>
@@ -73,6 +78,8 @@ export default function App() {
             <Route path="/planes" element={<Plans />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/seguridad" element={<SafetyPage />} />
+            <Route path="/terminos" element={<Terms />} />
+            <Route path="/privacidad" element={<Privacy />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
@@ -109,6 +116,8 @@ export default function App() {
             <Link to="/seguridad">Compra seguro</Link>
             <Link to="/perfil">Verificación en 2 pasos</Link>
             <Link to="/recuperar">Recuperar contraseña</Link>
+            <Link to="/terminos">Términos y condiciones</Link>
+            <Link to="/privacidad">Privacidad</Link>
           </nav>
           <nav>
             <strong>Mi cuenta</strong>
@@ -119,7 +128,10 @@ export default function App() {
           </nav>
         </div>
         <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} IslaMercado · Hecho con cariño en Cuba</span>
+          <span>
+            © {new Date().getFullYear()} IslaMercado · Hecho con cariño en Cuba · <Link to="/terminos">Términos</Link> ·{' '}
+            <Link to="/privacidad">Privacidad</Link>
+          </span>
           <span>Pagos: Transfermóvil · Zelle · efectivo CUP, USD o MLC</span>
         </div>
       </footer>

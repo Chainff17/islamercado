@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Heart, KeyRound, MessageCircle, Package, Plus, ShoppingBag, ShoppingCart, Store } from 'lucide-react'
+import { Bell, Heart, KeyRound, MessageCircle, Package, Plus, ShoppingBag, ShoppingCart, Store, Trash2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { initials } from '../lib/format'
@@ -8,6 +8,7 @@ import { LoadingBlock, EmptyState, Alert } from '../components/Pagination'
 import { useSeller } from '../context/SellerContext'
 import { PasswordInput, PasswordStrength, TwoFactorPanel } from '../components/Security'
 import { authErrorEs, checkPassword } from '../lib/authSecurity'
+import { DeviceNotificationsToggle } from '../components/LiveNotifications'
 
 /** Cambiar contraseña desde el perfil (pide la actual si la sesión no está verificada con 2FA). */
 function ChangePassword({ email }: { email: string }) {
@@ -244,7 +245,98 @@ export default function Profile() {
       <div className="security-grid">
         <ChangePassword email={user.email} />
         <TwoFactorPanel highlight={!!status?.admin_role} />
+        <div className="card security-card">
+          <h3 className="card-h">
+            <Bell size={18} /> Avisos
+          </h3>
+          <p className="muted small">
+            Mientras tengas IslaMercado abierto te avisamos al momento de mensajes nuevos, preguntas en tus anuncios, pedidos y
+            cambios en tus compras. Actívalo también en este dispositivo para recibirlos con la pestaña en segundo plano.
+          </p>
+          <DeviceNotificationsToggle />
+        </div>
       </div>
+
+      {!status?.admin_role && <DeleteAccount userId={user.id} onDeleted={() => navigate('/')} />}
+    </div>
+  )
+}
+
+/** Zona de peligro: el usuario borra su cuenta y todos sus datos (ver /privacidad). */
+function DeleteAccount({ userId, onDeleted }: { userId: string; onDeleted: () => void }) {
+  const { signOut } = useAuth()
+  const [open, setOpen] = useState(false)
+  const [confirm, setConfirm] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function onDelete(e: FormEvent) {
+    e.preventDefault()
+    if (confirm.trim().toUpperCase() !== 'ELIMINAR') return setError('Escribe ELIMINAR para confirmar.')
+    setBusy(true)
+    setError('')
+    // 1) Borra las fotos de sus anuncios (carpeta propia en Storage)
+    try {
+      const bucket = supabase.storage.from('listing-images')
+      for (let i = 0; i < 20; i++) {
+        const { data } = await bucket.list(userId, { limit: 100 })
+        if (!data?.length) break
+        await bucket.remove(data.map((f) => `${userId}/${f.name}`))
+        if (data.length < 100) break
+      }
+    } catch {
+      /* si falla, se sigue con el borrado de la cuenta */
+    }
+    // 2) Borra la cuenta: perfil, anuncios, mensajes, pedidos, favoritos… (cascada)
+    const { error: err } = await supabase.rpc('delete_my_account', { p_confirm: 'ELIMINAR' })
+    if (err) {
+      setBusy(false)
+      return setError(err.message)
+    }
+    await signOut().catch(() => {})
+    onDeleted()
+  }
+
+  return (
+    <div className="card danger-zone">
+      <h3 className="card-h">
+        <Trash2 size={18} /> Eliminar mi cuenta
+      </h3>
+      {!open ? (
+        <>
+          <p className="muted small">
+            Se borran para siempre tu perfil, tus anuncios y sus fotos, tus mensajes, favoritos, pedidos y reseñas. No se puede
+            deshacer.{' '}
+            <Link to="/privacidad">Más información</Link>
+          </p>
+          <button type="button" className="btn btn-outline btn-sm btn-danger-outline" onClick={() => setOpen(true)}>
+            Quiero eliminar mi cuenta
+          </button>
+        </>
+      ) : (
+        <form onSubmit={onDelete} className="stack-sm">
+          <p className="small">
+            Escribe <strong>ELIMINAR</strong> para confirmar. Si tienes pedidos en curso, avisa antes a la otra persona.
+          </p>
+          <input
+            className="input"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            placeholder="ELIMINAR"
+            autoComplete="off"
+            aria-label="Escribe ELIMINAR para confirmar"
+          />
+          {error && <Alert kind="error">{error}</Alert>}
+          <div className="row-gap">
+            <button type="submit" className="btn btn-danger btn-sm" disabled={busy}>
+              {busy ? 'Eliminando…' : 'Eliminar definitivamente'}
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)} disabled={busy}>
+              Cancelar
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   )
 }

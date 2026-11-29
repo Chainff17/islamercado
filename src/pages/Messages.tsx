@@ -33,13 +33,21 @@ export default function Messages() {
 
   const target = listingId ?? params.get('to')
 
+  // Mensaje nuevo en tiempo real (lo emite LiveNotifications): recargar sin parpadeos
+  const [tick, setTick] = useState(0)
+  useEffect(() => {
+    const onNew = () => setTick((t) => t + 1)
+    window.addEventListener('im:new-message', onNew)
+    return () => window.removeEventListener('im:new-message', onNew)
+  }, [])
+
   useEffect(() => {
     if (!user) {
       setLoading(false)
       return
     }
     let active = true
-    setLoading(true)
+    if (!tick) setLoading(true)
     supabase
       .from('messages')
       .select(
@@ -94,7 +102,7 @@ export default function Messages() {
     return () => {
       active = false
     }
-  }, [user])
+  }, [user, tick])
 
   useEffect(() => {
     if (target && conversations.length > 0) {
@@ -116,9 +124,12 @@ export default function Messages() {
       .update({ read_at: new Date().toISOString() })
       .eq('listing_id', current?.listingId)
       .eq('receiver_id', user.id)
-      .neq('read_at', null)
-      .then(() => setConversations((prev) => prev.map((c) => ({ ...c, unread: 0 }))))
-  }, [active, user, current?.listingId])
+      .is('read_at', null)
+      .then(() => {
+        setConversations((prev) => prev.map((c) => (`${c.listingId}__${c.otherId}` === active ? { ...c, unread: 0 } : c)))
+        window.dispatchEvent(new Event('im:refresh-counts'))
+      })
+  }, [active, user, current?.listingId, tick])
 
   async function send(e: FormEvent) {
     e.preventDefault()

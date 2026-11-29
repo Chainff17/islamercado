@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { compressImage } from './compress'
 
 /** Plan de vendedor (tabla subscription_plans) */
 export interface Plan {
@@ -149,7 +150,9 @@ export async function fetchSettings(): Promise<Record<string, string>> {
 // ── Comprobantes de pago (bucket privado payment-receipts) ─────────────────
 const RECEIPTS = 'payment-receipts'
 
-export async function uploadReceipt(file: File, userId: string): Promise<string> {
+export async function uploadReceipt(original: File, userId: string): Promise<string> {
+  // Las capturas del comprobante se reducen (texto legible a 2000 px); los PDF se suben tal cual
+  const file = original.type.startsWith('image/') ? await compressImage(original, { maxSide: 2000, quality: 0.85 }) : original
   if (file.size > 5 * 1024 * 1024) throw new Error('El comprobante supera 5 MB.')
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')
   const path = `${userId}/${Date.now()}.${ext || 'jpg'}`
