@@ -277,6 +277,14 @@ interface Factor {
   created_at: string
 }
 
+/**
+ * Huella / Face ID / llave de seguridad (WebAuthn) como segundo paso.
+ * Ponlo en true cuando esté activado en Supabase → Authentication → Multi-Factor → WebAuthn
+ * (RP ID chainff17.github.io, origen https://chainff17.github.io). Hoy el servidor lo rechaza
+ * (mfa_webauthn_enroll_not_enabled), así que la opción se oculta.
+ */
+const PASSKEY_ENABLED = false
+
 export function TwoFactorPanel({ highlight = false }: { highlight?: boolean }) {
   const { refresh } = useSeller()
   const [factors, setFactors] = useState<Factor[] | null>(null)
@@ -287,7 +295,7 @@ export function TwoFactorPanel({ highlight = false }: { highlight?: boolean }) {
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
   const [copied, setCopied] = useState(false)
-  const passkeySupported = typeof window !== 'undefined' && 'PublicKeyCredential' in window
+  const passkeySupported = PASSKEY_ENABLED && typeof window !== 'undefined' && 'PublicKeyCredential' in window
 
   async function load() {
     const { data, error: err } = await supabase.auth.mfa.listFactors()
