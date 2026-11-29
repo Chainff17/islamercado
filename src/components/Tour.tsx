@@ -27,8 +27,8 @@ const STEPS: Step[] = [
   { target: 'province', title: 'Elige tu provincia', body: 'Ve solo los anuncios cerca de ti, de Pinar del Río a Guantánamo.' },
   { target: 'ahorro', title: 'Modo ahorro de datos', body: 'Actívalo para cargar fotos más livianas y gastar menos megas.' },
   { target: 'cart', title: 'Tu carrito', body: 'Junta productos de un vendedor y haz el pedido de una vez. Pagas como acuerden: Transfermóvil, Zelle o efectivo.' },
-  { target: 'bell', title: 'Avisos al instante', body: 'Aquí ves mensajes nuevos, ventas por confirmar y preguntas sin responder.' },
-  { target: 'account', title: 'Tu cuenta', body: 'Perfil, compras, ventas, mensajes, favoritos y la verificación en 2 pasos.' },
+  { target: 'bell', title: 'Avisos al instante', body: 'Mensajes nuevos, ventas por confirmar, preguntas y anuncios nuevos de tus alertas («Avísame» en cualquier búsqueda).' },
+  { target: 'account', title: 'Tu cuenta', body: 'Perfil, compras, ventas, mensajes, favoritos, alertas y tu enlace para invitar vendedores (te regalamos 1 mes).' },
   { target: 'publish', title: '¿Quieres vender?', body: 'Publica tu anuncio con fotos desde aquí. Para vender necesitas un plan (desde 5 USD al mes).' },
   { title: 'Lleva IslaMercado en tu teléfono', body: '' },
 ]

@@ -41,6 +41,8 @@ export interface Listing {
   price_period: string | null
   created_at: string
   updated_at: string
+  /** Última vez que se «subió» (posición en «Más recientes») */
+  bumped_at?: string
   /** Moderación: si tiene fecha, el anuncio está bloqueado y solo lo ve su dueño */
   blocked_at?: string | null
   blocked_reason?: string | null
@@ -100,6 +102,10 @@ export interface Order {
   notes: string | null
   created_at: string
   updated_at: string
+  shipped_at?: string | null
+  delivered_at?: string | null
+  /** Cerrado automáticamente 7 días después de enviado sin confirmación del comprador */
+  auto_closed?: boolean
   items?: OrderItem[]
   buyer_name?: string
   seller_name?: string
@@ -141,4 +147,13 @@ export interface SellerSummary {
 }
 
 export const LISTING_SELECT =
-  'id, seller_id, category_id, title, description, price_usd, currency, negotiable, condition, province, city, images, phone, status, views, stock, original_price, free_shipping, featured, made_in_cuba, price_period, created_at, updated_at, blocked_at, blocked_reason, moderation_status, moderation_note'
+  'id, seller_id, category_id, title, description, price_usd, currency, negotiable, condition, province, city, images, phone, status, views, stock, original_price, free_shipping, featured, made_in_cuba, price_period, created_at, updated_at, bumped_at, blocked_at, blocked_reason, moderation_status, moderation_note'
+
+export interface SearchAlert {
+  id: string
+  q: string | null
+  category_id: number | null
+  province: string | null
+  created_at: string
+  new_count: number
+}

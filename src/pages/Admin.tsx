@@ -30,9 +30,10 @@ import { formatDate, formatUserNumber, timeAgo } from '../lib/format'
 import { Alert, EmptyState, LoadingBlock } from '../components/Pagination'
 import { MfaChallenge, TwoFactorPanel } from '../components/Security'
 import { AuditTab, ListingsReviewTab, ReportsTab, TermsTab, UsersTab } from './AdminModeration'
+import { StatsTab } from './AdminStats'
 
-type Tab = 'pending' | 'active' | 'history' | 'grant' | 'config' | 'review' | 'terms' | 'reports' | 'users' | 'audit'
-const TABS: Tab[] = ['pending', 'active', 'history', 'grant', 'config', 'review', 'terms', 'reports', 'users', 'audit']
+type Tab = 'pending' | 'active' | 'history' | 'grant' | 'config' | 'review' | 'terms' | 'reports' | 'users' | 'audit' | 'stats'
+const TABS: Tab[] = ['pending', 'active', 'history', 'grant', 'config', 'review', 'terms', 'reports', 'users', 'audit', 'stats']
 
 function money(n: number, cur: string) {
   return `${formatAmount(Number(n))} ${cur}`
@@ -192,6 +193,7 @@ export default function Admin() {
             ['reports', `Denuncias${openReports ? ` (${openReports})` : ''}`],
             ['users', 'Usuarios'],
             ['audit', 'Registro'],
+            ['stats', 'Estadísticas'],
           ] as Array<[Tab, string]>
         ).map(([id, label]) => (
           <button key={id} type="button" className={`tab ${tab === id ? 'tab-on' : ''}`} onClick={() => setTab(id)}>
@@ -301,6 +303,7 @@ export default function Admin() {
       {tab === 'reports' && <ReportsTab onDone={afterAction} onError={setError} />}
       {tab === 'users' && <UsersTab onDone={afterAction} onError={setError} />}
       {tab === 'audit' && <AuditTab onError={setError} />}
+      {tab === 'stats' && <StatsTab onError={setError} />}
 
       {tab === 'grant' && <GrantForm plans={plans} onDone={afterAction} onError={setError} />}
 

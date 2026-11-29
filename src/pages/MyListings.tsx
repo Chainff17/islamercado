@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BadgeCheck, EyeOff, ImageOff, Sparkles, Star, TrendingUp } from 'lucide-react'
+import { ArrowUpCircle, BadgeCheck, EyeOff, ImageOff, Share2, Sparkles, Star, TrendingUp } from 'lucide-react'
 import { useSeller } from '../context/SellerContext'
-import { daysLeft } from '../lib/plans'
+import { bumpIntervalHours, daysLeft } from '../lib/plans'
+import { shareListing } from '../lib/share'
 import { formatDate } from '../lib/format'
 import { supabase } from '../lib/supabase'
 import { LISTING_SELECT, type Listing } from '../lib/types'
@@ -19,6 +20,7 @@ export default function MyListings() {
   const [items, setItems] = useState<Listing[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
 
   const load = useCallback(async () => {
     if (!user) return
@@ -45,6 +47,16 @@ export default function MyListings() {
     refreshSeller()
   }
 
+  async function bump(l: Listing) {
+    setError('')
+    setNotice('')
+    const { data, error: err } = await supabase.rpc('bump_listing', { p_listing: l.id })
+    if (err) return setError(err.message)
+    const next = data ? new Date(data as string) : null
+    setNotice(`«${l.title}» volvió al principio de «Más recientes».${next ? ` Podrás subirlo otra vez el ${next.toLocaleString('es', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}.` : ''}`)
+    load()
+  }
+
   async function del(id: string) {
     if (!window.confirm('¿Eliminar esta publicación definitivamente?')) return
     const { error: err } = await supabase.from('listings').delete().eq('id', id)
@@ -62,6 +74,8 @@ export default function MyListings() {
   const showStats = isAdmin || !!plan?.stats
   const top = showStats ? [...items].filter((l) => l.status === 'active').sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 3) : []
   const sub = sellerStatus?.subscription
+  const bumpHours = bumpIntervalHours(plan?.id)
+  const canBump = isAdmin || canSell
 
   return (
     <div className="page">
@@ -123,6 +137,7 @@ export default function MyListings() {
         </div>
       )}
       {error && <Alert kind="error">{error}</Alert>}
+      {notice && <Alert kind="success">{notice}</Alert>}
       {loading ? (
         <LoadingBlock />
       ) : items.length === 0 ? (
@@ -137,7 +152,7 @@ export default function MyListings() {
               <div className="cart-info">
                 <Link to={`/publicacion/${l.id}`} className="cart-title">{l.title}</Link>
                 <div className="muted small">
-                  {formatPrice(l.price_usd, l.currency, l.price_period)} · {l.price_period ? 'Alquiler' : `Stock ${l.stock}`} · {l.views} visitas · {timeAgo(l.created_at)}
+                  {formatPrice(l.price_usd, l.currency, l.price_period)} · {l.price_period ? 'Alquiler' : `Stock ${l.stock}`} · {l.views} visitas · publicado {timeAgo(l.created_at)}{l.bumped_at && new Date(l.bumped_at).getTime() - new Date(l.created_at).getTime() > 60000 ? ` · subido ${timeAgo(l.bumped_at)}` : ''}
                 </div>
                 {l.blocked_at ? (
                   <span className="status-pill st-blocked" title={l.blocked_reason ?? ''}>
@@ -161,7 +176,13 @@ export default function MyListings() {
                 )}
               </div>
               <div className="mylist-actions">
+                {canBump && l.status === 'active' && l.moderation_status !== 'pending' && l.moderation_status !== 'rejected' && !l.blocked_at && (
+                  <BumpButton l={l} hours={bumpHours} onBump={() => bump(l)} />
+                )}
                 <Link to={`/editar/${l.id}`} className="btn btn-outline btn-sm">Editar</Link>
+                {l.status === 'active' && l.moderation_status === 'approved' && !l.blocked_at && (
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => shareListing(l)} title="Compartir"><Share2 size={14} /></button>
+                )}
                 {canFeature && l.status === 'active' && (
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => patch(l.id, { featured: !l.featured })}>
                     {l.featured ? 'Quitar destacado' : 'Destacar'}
@@ -178,5 +199,23 @@ export default function MyListings() {
         </div>
       )}
     </div>
+  )
+}
+
+function BumpButton({ l, hours, onBump }: { l: Listing; hours: number; onBump: () => void }) {
+  const next = new Date(l.bumped_at ?? l.created_at).getTime() + hours * 3600_000
+  const wait = next - Date.now()
+  if (wait > 0) {
+    const h = Math.ceil(wait / 3600_000)
+    return (
+      <button type="button" className="btn btn-light btn-sm" disabled title={`Puedes subir cada anuncio cada ${hours} horas con tu plan`}>
+        <ArrowUpCircle size={14} /> Subir en {h >= 24 ? `${Math.ceil(h / 24)} d` : `${h} h`}
+      </button>
+    )
+  }
+  return (
+    <button type="button" className="btn btn-primary btn-sm" onClick={onBump} title={`Vuelve a ponerlo arriba en «Más recientes» (cada ${hours} h)`}>
+      <ArrowUpCircle size={14} /> Subir
+    </button>
   )
 }

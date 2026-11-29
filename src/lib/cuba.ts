@@ -100,7 +100,7 @@ export function paymentLabel(id: string): string {
 
 export const ORDER_STATUS: Record<string, { label: string; color: string }> = {
   pending: { label: 'Pendiente', color: '#b45309' },
-  confirmed: { label: 'Confirmado', color: '#1d4ed8' },
+  confirmed: { label: 'Aceptado', color: '#1d4ed8' },
   shipped: { label: 'En camino', color: '#7c3aed' },
   delivered: { label: 'Entregado', color: '#0f7a5a' },
   cancelled: { label: 'Cancelado', color: '#b91c1c' },

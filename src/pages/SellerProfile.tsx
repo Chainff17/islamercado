@@ -32,11 +32,11 @@ export default function SellerProfile() {
       supabase
         .from('listings')
         .select(
-          'id, seller_id, category_id, title, description, price_usd, currency, negotiable, condition, province, city, images, phone, status, views, stock, original_price, free_shipping, featured, made_in_cuba, price_period, created_at, updated_at',
+          'id, seller_id, category_id, title, description, price_usd, currency, negotiable, condition, province, city, images, phone, status, views, stock, original_price, free_shipping, featured, made_in_cuba, price_period, created_at, updated_at, bumped_at',
         )
         .eq('seller_id', id)
         .eq('status', 'active')
-        .order('created_at', { ascending: false }),
+        .order('bumped_at', { ascending: false }),
       supabase
         .from('reviews')
         .select('id, author_id, seller_id, rating, comment, created_at, updated_at')

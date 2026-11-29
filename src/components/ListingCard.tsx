@@ -59,7 +59,7 @@ export default function ListingCard({ listing }: Props) {
               <MapPin size={13} strokeWidth={1.8} />
               {place}
             </span>
-            <span className="lcard-time">{timeAgo(listing.created_at)}</span>
+            <span className="lcard-time">{timeAgo(listing.bumped_at ?? listing.created_at)}</span>
           </div>
         </div>
       </Link>
