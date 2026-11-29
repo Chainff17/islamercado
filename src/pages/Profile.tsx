@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Bell, Heart, KeyRound, MessageCircle, Package, Plus, ShoppingBag, ShoppingCart, Store, Trash2 } from 'lucide-react'
+import { Bell, Heart, KeyRound, LogOut, MonitorSmartphone, MessageCircle, Package, Plus, ShoppingBag, ShoppingCart, Store, Trash2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { initials } from '../lib/format'
@@ -89,6 +89,43 @@ function ChangePassword({ email }: { email: string }) {
           </div>
         </form>
       )}
+    </div>
+  )
+}
+
+/** Sesiones: abiertas hasta que el usuario salga; opción de cerrar en todos los dispositivos */
+function SessionsCard() {
+  const { signOut } = useAuth()
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function logoutEverywhere() {
+    if (!window.confirm('¿Cerrar la sesión en todos tus dispositivos, también en este? Tendrás que volver a entrar en cada uno.')) return
+    setBusy(true)
+    setError('')
+    try {
+      await signOut('global')
+      navigate('/entrar')
+    } catch (err) {
+      setError(authErrorEs(err, 'No se pudo cerrar la sesión en todos los dispositivos.'))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="card security-card">
+      <h3 className="card-h">
+        <MonitorSmartphone size={18} /> Sesiones
+      </h3>
+      <p className="muted small">
+        Tu sesión queda abierta en cada teléfono u ordenador hasta que tú pulses «Cerrar sesión». Si perdiste un teléfono o
+        entraste en un equipo ajeno, ciérrala en todos a la vez. Cambiar la contraseña también cierra los demás dispositivos.
+      </p>
+      {error && <Alert kind="error">{error}</Alert>}
+      <button type="button" className="btn btn-outline" onClick={logoutEverywhere} disabled={busy}>
+        <LogOut size={16} /> {busy ? 'Cerrando…' : 'Cerrar sesión en todos los dispositivos'}
+      </button>
     </div>
   )
 }
@@ -247,6 +284,7 @@ export default function Profile() {
       <div className="security-grid">
         <ChangePassword email={user.email} />
         <TwoFactorPanel highlight={!!status?.admin_role} />
+        <SessionsCard />
         <div className="card security-card">
           <h3 className="card-h">
             <Bell size={18} /> Avisos

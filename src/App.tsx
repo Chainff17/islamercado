@@ -27,7 +27,7 @@ import InstallPrompt from './components/InstallPrompt'
 import Tour from './components/Tour'
 import { LoadingBlock } from './components/Pagination'
 import RecoverPassword, { ResetPassword } from './pages/RecoverPassword'
-import { AuthLinkHandler, GlobalNotices, IdleLogout } from './components/Security'
+import { AuthLinkHandler, GlobalNotices } from './components/Security'
 
 // El mapa (Leaflet) se descarga solo cuando se visita: ahorra datos en la portada.
 const MapPage = lazy(() => import('./pages/MapPage'))
@@ -49,7 +49,6 @@ export default function App() {
     <div className="app-shell">
       <ScrollToTop />
       <AuthLinkHandler />
-      <IdleLogout />
       <Header />
       <LiveNotifications />
       <InstallPrompt />
