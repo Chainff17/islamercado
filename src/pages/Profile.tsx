@@ -9,6 +9,7 @@ import { useSeller } from '../context/SellerContext'
 import { PasswordInput, PasswordStrength, TwoFactorPanel } from '../components/Security'
 import { authErrorEs, checkPassword } from '../lib/authSecurity'
 import { DeviceNotificationsToggle } from '../components/LiveNotifications'
+import UserNumber from '../components/UserNumber'
 
 /** Cambiar contraseña desde el perfil (pide la actual si la sesión no está verificada con 2FA). */
 function ChangePassword({ email }: { email: string }) {
@@ -172,6 +173,7 @@ export default function Profile() {
             <span className="avatar-xl">{initials(profile?.username || user.email)}</span>
             <div>
               <div className="profile-email">{user.email}</div>
+              <UserNumber value={profile?.user_number} />
               {counts && (
                 <div className="profile-counts">
                   <span>{counts.listings} publicaciones</span>

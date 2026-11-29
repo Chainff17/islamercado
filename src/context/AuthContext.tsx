@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadProfile = useCallback(async (uid: string) => {
     const { data } = await supabase
       .from('profiles')
-      .select('id, username, phone, avatar_url, created_at, verified_at')
+      .select('id, username, phone, avatar_url, created_at, verified_at, user_number')
       .eq('id', uid)
       .single()
     return data as Profile | null

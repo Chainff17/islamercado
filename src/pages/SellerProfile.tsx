@@ -9,6 +9,7 @@ import { LoadingBlock, EmptyState } from '../components/Pagination'
 import { ReportButton } from '../components/Security'
 import { PlanBadge, useSellerBadges } from '../components/PlanBadge'
 import { VerifiedBadge } from '../components/Security'
+import UserNumber from '../components/UserNumber'
 
 export default function SellerProfile() {
   const { id } = useParams<{ id: string }>()
@@ -25,7 +26,7 @@ export default function SellerProfile() {
     Promise.all([
       supabase
         .from('profiles')
-        .select('id, username, phone, avatar_url, created_at, verified_at')
+        .select('id, username, phone, avatar_url, created_at, verified_at, user_number')
         .eq('id', id)
         .single(),
       supabase
@@ -88,6 +89,9 @@ export default function SellerProfile() {
             <span>{listings.length} publicación(es)</span>
           </div>
           {seller.phone && <p className="seller-phone"><Phone size={15} /> {seller.phone}</p>}
+          <div className="seller-number">
+            <UserNumber value={seller.user_number} compact />
+          </div>
         </div>
         <div className="seller-header-report">
           <ReportButton userId={seller.id} label="Denunciar vendedor" compact />
