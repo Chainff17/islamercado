@@ -4,6 +4,8 @@ import { HashRouter } from 'react-router-dom'
 import '@fontsource-variable/fraunces/wght.css'
 import '@fontsource-variable/fraunces/wght-italic.css'
 import '@fontsource-variable/dm-sans/wght.css'
+// Captura temprana del evento de instalación (PWA) antes de que monte la app
+import './lib/install'
 import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { AuthProvider } from './context/AuthContext'

@@ -23,6 +23,7 @@ import SafetyPage from './pages/Safety'
 import { Privacy, Terms } from './pages/Legal'
 import LiveNotifications from './components/LiveNotifications'
 import InstallPrompt from './components/InstallPrompt'
+import Tour from './components/Tour'
 import { LoadingBlock } from './components/Pagination'
 import RecoverPassword, { ResetPassword } from './pages/RecoverPassword'
 import { AuthLinkHandler, GlobalNotices, IdleLogout } from './components/Security'
@@ -31,6 +32,8 @@ import { AuthLinkHandler, GlobalNotices, IdleLogout } from './components/Securit
 const MapPage = lazy(() => import('./pages/MapPage'))
 // El panel de administración solo lo descarga el administrador.
 const Admin = lazy(() => import('./pages/Admin'))
+// Guías animadas: se descargan solo al abrir /ayuda.
+const Help = lazy(() => import('./pages/Help'))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -49,6 +52,7 @@ export default function App() {
       <Header />
       <LiveNotifications />
       <InstallPrompt />
+      <Tour />
       <main className="main-content container">
         <GlobalNotices />
         <Suspense fallback={<LoadingBlock />}>
@@ -78,6 +82,7 @@ export default function App() {
             <Route path="/planes" element={<Plans />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/seguridad" element={<SafetyPage />} />
+            <Route path="/ayuda" element={<Help />} />
             <Route path="/terminos" element={<Terms />} />
             <Route path="/privacidad" element={<Privacy />} />
             <Route path="*" element={<NotFound />} />
@@ -125,6 +130,8 @@ export default function App() {
             <Link to="/mis-compras">Mis compras</Link>
             <Link to="/mensajes">Mensajes</Link>
             <Link to="/favoritos">Favoritos</Link>
+            <Link to="/ayuda">Cómo funciona</Link>
+            <Link to="/ayuda?tema=instalar">Instalar la app</Link>
           </nav>
         </div>
         <div className="container footer-bottom">

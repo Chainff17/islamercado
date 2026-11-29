@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
+  LifeBuoy,
   Bell,
   ChevronDown,
   CornerDownLeft,
@@ -154,7 +155,7 @@ export default function Header() {
             </span>
           </Link>
 
-          <form className="hdr-search" onSubmit={onSearch} role="search">
+          <form className="hdr-search" onSubmit={onSearch} role="search" data-tour="search">
             <Search size={18} className="hdr-search-icon" />
             <input
               type="search"
@@ -171,6 +172,7 @@ export default function Header() {
           <div className="hdr-actions">
             <button
               type="button"
+              data-tour="ahorro"
               className={`pill-toggle ${ahorro ? 'is-on' : ''}`}
               onClick={toggleAhorro}
               title={ahorro ? 'Modo ahorro activado: imágenes ligeras' : 'Activar modo ahorro de datos'}
@@ -180,12 +182,12 @@ export default function Header() {
               <span>Ahorro</span>
             </button>
 
-            <Link to="/carrito" className="icon-btn" title="Carrito" aria-label="Carrito">
+            <Link to="/carrito" className="icon-btn" title="Carrito" aria-label="Carrito" data-tour="cart">
               <ShoppingBag size={20} strokeWidth={1.7} />
               {cartCount > 0 && <span className="dot-badge">{cartCount}</span>}
             </Link>
 
-            <div className="dropdown" ref={bell.ref}>
+            <div className="dropdown" ref={bell.ref} data-tour="bell">
               <button
                 type="button"
                 className="icon-btn"
@@ -212,7 +214,7 @@ export default function Header() {
             </div>
 
             {user ? (
-              <div className="dropdown" ref={account.ref}>
+              <div className="dropdown" ref={account.ref} data-tour="account">
                 <button type="button" className="account-btn" onClick={() => account.setOpen(!account.open)} aria-expanded={account.open}>
                   <User size={19} strokeWidth={1.7} />
                   <span className="account-label">Mi cuenta</span>
@@ -239,6 +241,7 @@ export default function Header() {
                     <Link to="/mis-ventas" className="menu-item"><Store size={16} /> Mis ventas</Link>
                     <Link to="/mensajes" className="menu-item"><MessageCircle size={16} /> Mensajes</Link>
                     <Link to="/favoritos" className="menu-item"><Heart size={16} /> Favoritos</Link>
+                    <Link to="/ayuda" className="menu-item"><LifeBuoy size={16} /> Cómo funciona</Link>
                     <button type="button" className="menu-item menu-danger" onClick={() => signOut().then(() => navigate('/')).catch(() => {})}>
                       <LogOut size={16} /> Cerrar sesión
                     </button>
@@ -246,13 +249,13 @@ export default function Header() {
                 )}
               </div>
             ) : (
-              <Link to="/entrar" className="account-btn">
+              <Link to="/entrar" className="account-btn" data-tour="account">
                 <User size={19} strokeWidth={1.7} />
                 <span className="account-label">Mi cuenta</span>
               </Link>
             )}
 
-            <Link to="/publicar" className="btn btn-primary btn-publish">
+            <Link to="/publicar" className="btn btn-primary btn-publish" data-tour="publish">
               <Plus size={18} />
               <span>Publicar anuncio</span>
             </Link>
@@ -262,7 +265,7 @@ export default function Header() {
 
       <nav className="hdr-sub" aria-label="Secciones">
         <div className="container hdr-sub-inner">
-          <div className="dropdown" ref={cats.ref}>
+          <div className="dropdown" ref={cats.ref} data-tour="cats">
             <button type="button" className="sub-cats" onClick={() => cats.setOpen(!cats.open)} aria-expanded={cats.open}>
               <LayoutGrid size={17} strokeWidth={1.8} />
               <span>Categorías</span>
@@ -290,8 +293,9 @@ export default function Header() {
             <NavLink to="/buscar" className="sub-link">Anuncios recientes</NavLink>
             <NavLink to="/favoritos" className="sub-link"><Heart size={16} strokeWidth={1.8} /> Favoritos</NavLink>
             <NavLink to="/mapa" className="sub-link"><MapIcon size={16} strokeWidth={1.8} /> Mapa</NavLink>
+            <NavLink to="/ayuda" className="sub-link"><LifeBuoy size={16} strokeWidth={1.8} /> Ayuda</NavLink>
           </div>
-          <label className="sub-province" title="Mostrar anuncios de una provincia">
+          <label className="sub-province" title="Mostrar anuncios de una provincia" data-tour="province">
             <MapPin size={16} strokeWidth={1.8} />
             <select value={province} onChange={(e) => setProvince(e.target.value)} aria-label="Provincia">
               <option value="">Toda Cuba</option>
