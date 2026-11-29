@@ -15,6 +15,13 @@ import { PrefsProvider } from './context/PrefsContext'
 import { SellerProvider } from './context/SellerContext'
 import './styles.css'
 
+// Ya no hay cierre de sesión por inactividad: se borra la marca de tiempo antigua
+try {
+  localStorage.removeItem('im_last_activity')
+} catch {
+  /* modo privado */
+}
+
 // HashRouter: las rutas profundas funcionan en GitHub Pages (subruta /islamercado/)
 // sin depender de redirecciones 404 del servidor.
 ReactDOM.createRoot(document.getElementById('root')!).render(

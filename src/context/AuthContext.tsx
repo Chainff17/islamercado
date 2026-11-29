@@ -36,7 +36,8 @@ interface AuthContextValue {
   /** Aviso global (p. ej. "correo confirmado") */
   notice: string
   setNotice: (msg: string) => void
-  signOut: () => Promise<void>
+  /** 'local' = solo este dispositivo (por defecto) · 'global' = todos los dispositivos */
+  signOut: (scope?: 'local' | 'global') => Promise<void>
   refreshProfile: () => Promise<void>
   updateProfile: (patch: Partial<Pick<Profile, 'username' | 'phone' | 'avatar_url'>>) => Promise<void>
 }
@@ -133,6 +134,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const updatePassword = useCallback(async (password: string) => {
     const { error } = await supabase.auth.updateUser({ password })
     if (error) throw new Error(error.message)
+    // Contraseña nueva → se cierran las sesiones de los demás dispositivos (este sigue abierto)
+    await supabase.auth.signOut({ scope: 'others' }).catch(() => {})
     setRecovery(false)
   }, [])
 
@@ -153,8 +156,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   )
 
-  const signOut = useCallback(async () => {
-    const { error } = await supabase.auth.signOut()
+  const signOut = useCallback(async (scope: 'local' | 'global' = 'local') => {
+    const { error } = await supabase.auth.signOut({ scope })
     if (error) throw new Error(error.message)
   }, [])
 
