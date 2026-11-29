@@ -3,7 +3,7 @@
  * Estrategias:
  *  - Páginas (HTML): red primero; sin conexión → copia guardada.
  *  - /assets/* (JS, CSS, fuentes con hash): caché primero (nunca cambian).
- *  - Fotos de anuncios (Supabase Storage público, Unsplash): caché primero, con límite.
+ *  - Fotos de anuncios (Supabase Storage público, Unsplash) y mosaicos del mapa: caché primero, con límite.
  *  - API de Supabase (datos, login, realtime): NUNCA se guarda en caché.
  *
  * BUILD y PRECACHE los rellena scripts/postbuild.mjs en cada despliegue.
@@ -15,6 +15,8 @@ const ASSETS = 'im-assets'
 const IMAGES = 'im-images'
 const MAX_ASSETS = 80
 const MAX_IMAGES = 250
+const TILES = 'im-tiles'
+const MAX_TILES = 400
 
 const scopeUrl = new URL(self.registration.scope)
 const INDEX = new URL('index.html', scopeUrl).href
@@ -46,6 +48,14 @@ async function trim(cacheName, max) {
   const cache = await caches.open(cacheName)
   const keys = await cache.keys()
   for (let i = 0; i < keys.length - max; i++) await cache.delete(keys[i])
+}
+
+function isMapTile(url) {
+  return (
+    url.hostname === 'tile.openstreetmap.org' ||
+    url.hostname === 'server.arcgisonline.com' ||
+    url.hostname.endsWith('.basemaps.cartocdn.com')
+  )
 }
 
 function isPublicImage(url) {
@@ -102,17 +112,19 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // 3) Fotos públicas: caché primero (se piden con CORS para no guardar respuestas opacas)
-  if (isPublicImage(url)) {
+  // 3) Fotos públicas y mosaicos del mapa: caché primero (se piden con CORS para no guardar respuestas opacas)
+  if (isPublicImage(url) || isMapTile(url)) {
+    const bucket = isMapTile(url) ? TILES : IMAGES
+    const max = bucket === TILES ? MAX_TILES : MAX_IMAGES
     event.respondWith(
       (async () => {
-        const cache = await caches.open(IMAGES)
+        const cache = await caches.open(bucket)
         const cached = await cache.match(req.url)
         if (cached) return cached
         try {
           const res = await fetch(req.url, { mode: 'cors', credentials: 'omit' })
           if (res.ok) {
-            cache.put(req.url, res.clone()).then(() => trim(IMAGES, MAX_IMAGES))
+            cache.put(req.url, res.clone()).then(() => trim(bucket, max))
           }
           return res
         } catch {
