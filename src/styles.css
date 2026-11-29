@@ -7152,3 +7152,19 @@ html.tour-open {
   width: 11px;
   height: 11px;
 }
+
+/* Correo de contacto en el pie */
+.footer-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  word-break: break-all;
+}
+.footer-mail:hover {
+  color: var(--terra);
+  text-decoration: underline;
+}

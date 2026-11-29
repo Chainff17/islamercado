@@ -5,6 +5,7 @@ import DemoPlayer from '../components/DemoPlayer'
 import { FEATURE_DEMOS, INSTALL_DEMOS, type Demo } from '../components/HelpScenes'
 import { startTour } from '../components/Tour'
 import { useInstall, type Platform } from '../lib/install'
+import { CONTACT_EMAIL, mailto } from '../lib/site'
 
 /** /ayuda — Cómo funciona IslaMercado: guías animadas + instalar la app. */
 
@@ -149,7 +150,8 @@ export default function Help() {
           <h2>¿Te quedó alguna duda?</h2>
           <p>
             Lee los consejos para <Link to="/seguridad">comprar y vender seguro</Link>, los{' '}
-            <Link to="/terminos">Términos</Link> y la <Link to="/privacidad">Privacidad</Link>.
+            <Link to="/terminos">Términos</Link> y la <Link to="/privacidad">Privacidad</Link>. Si no encuentras la respuesta,
+            escríbenos a <a href={mailto('Ayuda con IslaMercado')}>{CONTACT_EMAIL}</a>.
           </p>
         </div>
         <button type="button" className="btn btn-outline" onClick={startTour}>
