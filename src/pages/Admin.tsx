@@ -127,7 +127,7 @@ export default function Admin() {
         <div className="auth-card">
           <MfaChallenge onDone={() => refresh()} title="Confirma que eres tú">
             <p className="auth-sub">
-              El panel de administración está protegido con verificación en 2 pasos. Escribe el código de 6 dígitos de tu app.
+              El panel de administración está protegido con verificación en 2 pasos. Confirma con tu huella / Face ID o con tu código de 6 dígitos.
             </p>
           </MfaChallenge>
         </div>
