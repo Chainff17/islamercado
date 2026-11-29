@@ -4868,3 +4868,215 @@ h3 {
   height: 1px;
   background: var(--line);
 }
+
+/* ---------- Avisos en tiempo real ---------- */
+.live-toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(360px, calc(100vw - 32px));
+}
+.live-toast {
+  display: flex;
+  align-items: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--terra);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  animation: live-in 0.22s ease-out;
+}
+@keyframes live-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+.live-toast-main {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 4px 12px 12px;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  min-width: 0;
+}
+.live-toast-icon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--terra-soft);
+  color: var(--terra-dark);
+}
+.live-toast-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13.5px;
+  min-width: 0;
+}
+.live-toast-text span {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.live-toast-close {
+  background: none;
+  border: 0;
+  padding: 10px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.notif-enable {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--terra-dark);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.notif-enable:hover {
+  background: var(--terra-soft);
+}
+
+/* ---------- Instalar app ---------- */
+.install-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 1100;
+  width: min(560px, calc(100vw - 24px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.install-banner img {
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.install-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13.5px;
+  min-width: 0;
+}
+.install-text span {
+  color: var(--ink-2);
+}
+.install-text svg {
+  vertical-align: -2px;
+}
+.install-close {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  padding: 6px;
+  cursor: pointer;
+}
+
+/* ---------- Eliminar cuenta ---------- */
+.danger-zone {
+  margin-top: 18px;
+  border-color: #e9c3bd;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 640px;
+}
+.danger-zone .card-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--danger);
+}
+.danger-zone p {
+  margin: 0;
+}
+.danger-zone .btn-danger-outline {
+  align-self: flex-start;
+  color: var(--danger);
+  border-color: #e3b1aa;
+}
+.danger-zone .stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.danger-zone .row-gap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Términos y privacidad ---------- */
+.legal-body {
+  max-width: 780px;
+  padding: 28px 32px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+.legal-body h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 19px;
+  color: var(--ink);
+  margin: 26px 0 8px;
+}
+.legal-body p {
+  margin: 0 0 10px;
+}
+.legal-body ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+.legal-body li {
+  margin-bottom: 6px;
+}
+.legal-lead {
+  font-size: 16px;
+  color: var(--ink);
+}
+.legal-other {
+  max-width: 780px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .legal-body {
+    padding: 20px 18px;
+  }
+  .live-toasts {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    bottom: 12px;
+  }
+}

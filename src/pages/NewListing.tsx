@@ -42,6 +42,7 @@ export default function NewListing() {
   const [categories, setCategories] = useState<Category[]>([])
   const [images, setImages] = useState<string[]>([])
   const [uploading, setUploading] = useState(false)
+  const [uploadMsg, setUploadMsg] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [loadingEdit, setLoadingEdit] = useState(!!editId)
@@ -106,11 +107,9 @@ export default function NewListing() {
     setUploading(true)
     setError('')
     const uploaded: string[] = []
-    for (const file of files.slice(0, room)) {
-      if (file.size > 5 * 1024 * 1024) {
-        setError(`"${file.name}" supera 5 MB.`)
-        continue
-      }
+    const batch = files.slice(0, room)
+    for (const [i, file] of batch.entries()) {
+      setUploadMsg(batch.length > 1 ? `Optimizando y subiendo ${i + 1} de ${batch.length}…` : 'Optimizando y subiendo…')
       try {
         uploaded.push(await uploadImage(file, user.id))
       } catch (err) {
@@ -118,6 +117,7 @@ export default function NewListing() {
         break
       }
     }
+    setUploadMsg('')
     setImages((prev) => [...prev, ...uploaded])
     setUploading(false)
     if (fileRef.current) fileRef.current.value = ''
@@ -380,6 +380,9 @@ export default function NewListing() {
               </button>
             )}
           </div>
+          <small className="muted">
+            {uploadMsg || 'Las fotos se optimizan en tu teléfono antes de subirlas: cargan rápido y gastan pocos datos. También se borra la ubicación GPS que guardan algunas cámaras.'}
+          </small>
         </div>
 
         {error && <Alert kind="error">{error}</Alert>}

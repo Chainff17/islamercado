@@ -33,6 +33,7 @@ import { supabase } from '../lib/supabase'
 import { PROVINCES } from '../lib/cuba'
 import { categoryStyle } from '../lib/categoryStyle'
 import type { Category } from '../lib/types'
+import { DeviceNotificationsToggle } from './LiveNotifications'
 
 function useDropdown() {
   const [open, setOpen] = useState(false)
@@ -105,13 +106,21 @@ export default function Header() {
       if (active) setCounts({ messages: m.count ?? 0, sales: s.count ?? 0, questions: qq.count ?? 0 })
     }
     load()
+    // Realtime (LiveNotifications) avisa al instante; el sondeo queda como respaldo
+    const onRefresh = () => load()
+    const onVisible = () => document.visibilityState === 'visible' && load()
+    window.addEventListener('im:refresh-counts', onRefresh)
+    document.addEventListener('visibilitychange', onVisible)
     const t = setInterval(() => {
+      if (document.visibilityState !== 'visible') return
       load()
       refreshSeller()
-    }, 30000)
+    }, 60000)
     return () => {
       active = false
       clearInterval(t)
+      window.removeEventListener('im:refresh-counts', onRefresh)
+      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [user, refreshSeller])
 
@@ -125,6 +134,11 @@ export default function Header() {
   const openReports = isAdmin ? sellerStatus?.open_reports ?? 0 : 0
   const reviewQueue = isAdmin ? sellerStatus?.moderation_queue ?? 0 : 0
   const totalNotifs = counts.messages + counts.sales + counts.questions + pendingReviews + openReports + reviewQueue
+  // Contador en el título de la pestaña: "(3) IslaMercado…"
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\)\s*/, '')
+    document.title = totalNotifs > 0 ? `(${totalNotifs}) ${base}` : base
+  }, [totalNotifs])
   const displayName = profile?.username || user?.email?.split('@')[0] || 'Mi cuenta'
 
   return (
@@ -192,6 +206,7 @@ export default function Header() {
                   {isAdmin && <NotifItem to="/admin?tab=review" icon={<ShieldCheck size={17} />} label="Anuncios esperando revisión" n={reviewQueue} />}
                   {isAdmin && <NotifItem to="/admin?tab=reports" icon={<Flag size={17} />} label="Denuncias por revisar" n={openReports} />}
                   {totalNotifs === 0 && <p className="menu-empty">Estás al día. ¡Nada pendiente!</p>}
+                  <DeviceNotificationsToggle compact />
                 </div>
               )}
             </div>

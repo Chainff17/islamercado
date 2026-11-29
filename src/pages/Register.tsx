@@ -146,8 +146,15 @@ export default function Register() {
         <label className="check-row">
           <input type="checkbox" checked={form.terms} onChange={(e) => update('terms', e.target.checked)} />
           <span>
-            Acepto las normas: no publicar productos prohibidos, no estafar ni hacer spam. Las cuentas que las incumplan
-            serán suspendidas.
+            Acepto los{' '}
+            <Link to="/terminos" target="_blank">
+              Términos y condiciones
+            </Link>{' '}
+            y la{' '}
+            <Link to="/privacidad" target="_blank">
+              Política de privacidad
+            </Link>
+            : no publicar productos prohibidos, no estafar ni hacer spam. Las cuentas que las incumplan serán suspendidas.
           </span>
         </label>
 

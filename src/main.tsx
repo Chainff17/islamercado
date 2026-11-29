@@ -34,3 +34,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </ErrorBoundary>
   </React.StrictMode>,
 )
+
+// App instalable (PWA): el service worker guarda la app y las fotos para cargar rápido y gastar menos datos.
+// Solo en producción (en desarrollo rompería la recarga en caliente).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {})
+  })
+}
