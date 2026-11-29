@@ -335,11 +335,11 @@ BEGIN
     END IF;
     v_new := public.account_is_new(NEW.sender_id);
     SELECT count(*) INTO v_count FROM public.messages WHERE sender_id = NEW.sender_id AND created_at > now() - interval '1 minute';
-    IF v_count >= CASE WHEN v_new THEN 5 ELSE 15 END THEN
+    IF v_count >= (CASE WHEN v_new THEN 5 ELSE 15 END) THEN
       RAISE EXCEPTION 'Estás enviando mensajes muy rápido. Espera un minuto.' USING ERRCODE = 'P0001';
     END IF;
     SELECT count(*) INTO v_count FROM public.messages WHERE sender_id = NEW.sender_id AND created_at > now() - interval '24 hours';
-    IF v_count >= CASE WHEN v_new THEN 60 ELSE 300 END THEN
+    IF v_count >= (CASE WHEN v_new THEN 60 ELSE 300 END) THEN
       RAISE EXCEPTION 'Llegaste al límite diario de mensajes. Inténtalo mañana.' USING ERRCODE = 'P0001';
     END IF;
     -- Cuentas nuevas: como mucho 15 conversaciones distintas al día (anti-spam masivo)
@@ -376,7 +376,7 @@ BEGIN
       RAISE EXCEPTION 'No puedes preguntar en tu propio anuncio.' USING ERRCODE = 'P0001';
     END IF;
     SELECT count(*) INTO v_count FROM public.questions WHERE asker_id = NEW.asker_id AND created_at > now() - interval '1 hour';
-    IF v_count >= CASE WHEN public.account_is_new(NEW.asker_id) THEN 5 ELSE 10 END THEN
+    IF v_count >= (CASE WHEN public.account_is_new(NEW.asker_id) THEN 5 ELSE 10 END) THEN
       RAISE EXCEPTION 'Has hecho muchas preguntas en poco tiempo. Espera un rato.' USING ERRCODE = 'P0001';
     END IF;
     NEW.answer := NULL;
@@ -404,7 +404,7 @@ BEGIN
     RAISE EXCEPTION 'Tu cuenta está suspendida. No puedes hacer compras.' USING ERRCODE = 'P0001';
   END IF;
   SELECT count(*) INTO v_count FROM public.orders WHERE buyer_id = NEW.buyer_id AND created_at > now() - interval '1 hour';
-  IF v_count >= CASE WHEN public.account_is_new(NEW.buyer_id) THEN 5 ELSE 30 END THEN
+  IF v_count >= (CASE WHEN public.account_is_new(NEW.buyer_id) THEN 5 ELSE 30 END) THEN
     RAISE EXCEPTION 'Has hecho demasiados pedidos en poco tiempo. Espera un rato.' USING ERRCODE = 'P0001';
   END IF;
   RETURN NEW;
@@ -425,7 +425,7 @@ BEGIN
   IF p_reason NOT IN ('estafa','prohibido','falso','spam','ofensivo','otro') THEN RAISE EXCEPTION 'Motivo no válido.'; END IF;
   IF p_reason = 'otro' AND coalesce(btrim(p_details), '') = '' THEN RAISE EXCEPTION 'Cuéntanos brevemente qué pasó.'; END IF;
   SELECT count(*) INTO v_count FROM public.reports WHERE reporter_id = v_uid AND created_at > now() - interval '24 hours';
-  IF v_count >= CASE WHEN public.account_is_new(v_uid) THEN 3 ELSE 10 END THEN
+  IF v_count >= (CASE WHEN public.account_is_new(v_uid) THEN 3 ELSE 10 END) THEN
     RAISE EXCEPTION 'Has enviado muchas denuncias hoy. Inténtalo mañana.';
   END IF;
   IF EXISTS (SELECT 1 FROM public.reports WHERE reporter_id = v_uid AND status = 'open'
