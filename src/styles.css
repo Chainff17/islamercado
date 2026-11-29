@@ -7168,3 +7168,62 @@ html.tour-open {
   color: var(--terra);
   text-decoration: underline;
 }
+
+/* Número de usuario */
+.user-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.user-number .un-label {
+  font-weight: 500;
+}
+.user-number .un-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.user-number .un-copy {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.user-number .un-copy:hover,
+.user-number .un-copy:focus-visible {
+  background: rgba(180, 83, 47, 0.1);
+  color: var(--terra);
+}
+.user-number.is-compact {
+  font-size: 12.5px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.seller-number {
+  flex-basis: 100%;
+  width: 100%;
+}

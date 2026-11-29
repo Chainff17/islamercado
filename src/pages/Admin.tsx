@@ -26,7 +26,7 @@ import {
   type Plan,
 } from '../lib/plans'
 import { formatAmount, whatsappLink } from '../lib/cuba'
-import { formatDate, timeAgo } from '../lib/format'
+import { formatDate, formatUserNumber, timeAgo } from '../lib/format'
 import { Alert, EmptyState, LoadingBlock } from '../components/Pagination'
 import { MfaChallenge, TwoFactorPanel } from '../components/Security'
 import { AuditTab, ListingsReviewTab, ReportsTab, TermsTab, UsersTab } from './AdminModeration'
@@ -489,6 +489,7 @@ interface FoundUser {
   username: string | null
   email: string | null
   plan_id: string | null
+  user_number?: string | null
 }
 
 function GrantForm({ plans, onDone, onError }: { plans: Plan[]; onDone: (m: string) => void; onError: (m: string) => void }) {
@@ -539,7 +540,7 @@ function GrantForm({ plans, onDone, onError }: { plans: Plan[]; onDone: (m: stri
         <p className="muted small">Úsalo si te pagaron en persona o quieres regalar un plan.</p>
         <form className="grant-search" onSubmit={search}>
           <Search size={16} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Usuario o correo" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Usuario, correo o Nº de usuario" />
           <button type="submit" className="btn btn-outline btn-sm">
             Buscar
           </button>
@@ -550,7 +551,10 @@ function GrantForm({ plans, onDone, onError }: { plans: Plan[]; onDone: (m: stri
               <span className="avatar-sm">{(u.username || u.email || 'U').slice(0, 2).toUpperCase()}</span>
               <span className="grant-user-info">
                 <strong>{u.username || '—'}</strong>
-                <span className="muted small">{u.email}</span>
+                <span className="muted small">
+                  {u.email}
+                  {u.user_number && <> · Nº {formatUserNumber(u.user_number)}</>}
+                </span>
               </span>
               {u.plan_id && <span className="status-pill sub-active">{plans.find((p) => p.id === u.plan_id)?.name ?? u.plan_id}</span>}
             </button>

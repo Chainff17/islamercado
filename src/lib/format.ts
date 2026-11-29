@@ -60,3 +60,9 @@ export function conditionLabel(c: string): string {
   }
   return map[c] ?? c
 }
+
+/** Número de usuario de 12 dígitos en grupos de 4: 4249 4196 0223 */
+export function formatUserNumber(n: string | null | undefined): string {
+  const d = (n ?? '').replace(/\D/g, '')
+  return d.replace(/(\d{4})(?=\d)/g, '$1 ')
+}

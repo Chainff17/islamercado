@@ -13,6 +13,8 @@ export interface Profile {
   created_at: string
   /** Vendedor verificado por el equipo de IslaMercado */
   verified_at?: string | null
+  /** Número de usuario: 12 dígitos aleatorios, único e inmutable */
+  user_number?: string | null
 }
 
 export interface Listing {

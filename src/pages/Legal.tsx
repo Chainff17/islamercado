@@ -190,7 +190,9 @@ export function Privacy() {
       <ul>
         <li>
           <strong>Cuenta:</strong> correo electrónico, nombre de usuario y contraseña. La contraseña se guarda cifrada: nadie,
-          tampoco nosotros, puede leerla.
+          tampoco nosotros, puede leerla. Al registrarte te asignamos un <strong>número de usuario</strong> de 12 dígitos
+          al azar, que es único, no cambia nunca y no se vuelve a dar a nadie aunque borres tu cuenta. Es visible en tu perfil
+          público para que te puedan identificar.
         </li>
         <li>
           <strong>Perfil:</strong> teléfono o WhatsApp (obligatorio para publicar) y la foto de perfil, si la pones.
