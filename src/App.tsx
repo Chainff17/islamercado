@@ -1,40 +1,63 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, type ComponentType } from 'react'
 import { Routes, Route, useLocation, Link } from 'react-router-dom'
 import { Mail, TreePalm } from 'lucide-react'
 import { CONTACT_EMAIL, mailto } from './lib/site'
 import Header from './components/Header'
 import Home from './pages/Home'
-import Browse from './pages/Browse'
-import ListingDetail from './pages/ListingDetail'
-import SellerProfile from './pages/SellerProfile'
-import Messages from './pages/Messages'
-import Favorites from './pages/Favorites'
-import NewListing from './pages/NewListing'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import Profile from './pages/Profile'
-import NotFound from './pages/NotFound'
-import Cart from './pages/Cart'
-import Checkout from './pages/Checkout'
-import Orders from './pages/Orders'
-import MyListings from './pages/MyListings'
-import Categories from './pages/Categories'
-import Plans from './pages/Plans'
-import SafetyPage from './pages/Safety'
-import { Privacy, Terms } from './pages/Legal'
 import LiveNotifications from './components/LiveNotifications'
 import InstallPrompt from './components/InstallPrompt'
 import Tour from './components/Tour'
 import { LoadingBlock } from './components/Pagination'
-import RecoverPassword, { ResetPassword } from './pages/RecoverPassword'
 import { AuthLinkHandler, GlobalNotices } from './components/Security'
+import PlanExpiryNotice from './components/PlanExpiry'
 
-// El mapa (Leaflet) se descarga solo cuando se visita: ahorra datos en la portada.
-const MapPage = lazy(() => import('./pages/MapPage'))
-// El panel de administración solo lo descarga el administrador.
-const Admin = lazy(() => import('./pages/Admin'))
-// Guías animadas: se descargan solo al abrir /ayuda.
-const Help = lazy(() => import('./pages/Help'))
+/**
+ * Cada página se descarga solo cuando se visita (la portada va incluida): la primera carga gasta
+ * muchos menos datos. Si tras una actualización de la web falta un archivo antiguo, se recarga
+ * la página una vez para traer la versión nueva.
+ */
+function page<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
+  return lazy(() =>
+    load().catch((err) => {
+      const key = 'im_chunk_reload'
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1')
+        window.location.reload()
+        return new Promise<{ default: T }>(() => {})
+      }
+      throw err
+    }),
+  )
+}
+
+const Browse = page(() => import('./pages/Browse'))
+const ListingDetail = page(() => import('./pages/ListingDetail'))
+const SellerProfile = page(() => import('./pages/SellerProfile'))
+const Messages = page(() => import('./pages/Messages'))
+const Favorites = page(() => import('./pages/Favorites'))
+const NewListing = page(() => import('./pages/NewListing'))
+const Login = page(() => import('./pages/Login'))
+const Register = page(() => import('./pages/Register'))
+const Profile = page(() => import('./pages/Profile'))
+const NotFound = page(() => import('./pages/NotFound'))
+const Cart = page(() => import('./pages/Cart'))
+const Checkout = page(() => import('./pages/Checkout'))
+const Orders = page(() => import('./pages/Orders'))
+const MyListings = page(() => import('./pages/MyListings'))
+const Categories = page(() => import('./pages/Categories'))
+const Plans = page(() => import('./pages/Plans'))
+const SafetyPage = page(() => import('./pages/Safety'))
+const Terms = page(() => import('./pages/Legal').then((m) => ({ default: m.Terms })))
+const Privacy = page(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })))
+const RecoverPassword = page(() => import('./pages/RecoverPassword'))
+const ResetPassword = page(() => import('./pages/RecoverPassword').then((m) => ({ default: m.ResetPassword })))
+// El mapa (Leaflet), el panel de administración y las guías animadas pesan más: igual, bajo demanda.
+const MapPage = page(() => import('./pages/MapPage'))
+const Admin = page(() => import('./pages/Admin'))
+const Help = page(() => import('./pages/Help'))
+
+// La app cargó bien: se permite otra recarga automática en el futuro
+window.setTimeout(() => sessionStorage.removeItem('im_chunk_reload'), 10_000)
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -55,6 +78,7 @@ export default function App() {
       <Tour />
       <main className="main-content container">
         <GlobalNotices />
+        <PlanExpiryNotice />
         <Suspense fallback={<LoadingBlock />}>
           <Routes>
             <Route path="/" element={<Home />} />

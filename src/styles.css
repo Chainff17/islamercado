@@ -7231,3 +7231,24 @@ html.tour-open {
   margin-top: 4px;
   gap: 7px;
 }
+
+/* Aviso de vencimiento del plan */
+.notice-warn {
+  background: #fdf4e3;
+  border-color: #f1ddb3;
+  color: #7a4e0d;
+}
+.plan-notice {
+  align-items: flex-start;
+  line-height: 1.45;
+}
+.plan-notice > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.plan-notice-link {
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  white-space: nowrap;
+}
