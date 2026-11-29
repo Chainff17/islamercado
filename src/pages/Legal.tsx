@@ -127,6 +127,11 @@ export function Terms() {
         Te recomendamos seguir nuestros <Link to="/seguridad">consejos de seguridad</Link>: ver el producto antes de pagar,
         guardar comprobantes y desconfiar de pagos por adelantado a desconocidos.
       </p>
+      <p>
+        Cuando haces un pedido, el vendedor puede <strong>aceptarlo o rechazarlo</strong> y, después, marcarlo como enviado.
+        Solo el comprador confirma que lo recibió. Si el comprador no lo confirma, el pedido se cierra automáticamente 7 días
+        después de marcado como enviado. Si hay un problema con la entrega, avísale al vendedor (y a nosotros) antes de ese plazo.
+      </p>
 
       <h2>6. Planes para vendedores</h2>
       <p>
@@ -134,6 +139,12 @@ export function Terms() {
         comprobante de pago que subes. Cada plan dura el tiempo indicado y no se renueva solo. Si el pago no se puede verificar, el
         plan no se activa y puedes contactarnos para aclararlo. Si suspendemos una cuenta por incumplir estas normas, no se
         devuelve el tiempo de plan que quedaba.
+      </p>
+      <p>
+        Con un plan activo puedes «subir» cada anuncio al principio de la lista cada cierto tiempo (según tu plan).{' '}
+        <strong>Invita a un vendedor:</strong> si una persona se registra con tu enlace o tu número de usuario y activa su
+        primer plan pagado, te regalamos 30 días de plan (una vez por persona invitada). No vale invitarse a uno mismo con otra
+        cuenta: si detectamos abusos, anulamos el premio.
       </p>
 
       <h2>7. Suspensión de cuentas</h2>
@@ -202,14 +213,21 @@ export function Privacy() {
         </li>
         <li>
           <strong>Actividad:</strong> mensajes, preguntas y respuestas, pedidos (incluida la dirección y el teléfono de entrega que
-          escribas), favoritos, carrito, reseñas y denuncias.
+          escribas), favoritos, carrito, reseñas, denuncias y tus alertas de búsqueda. Si te registraste con una invitación,
+          guardamos quién te invitó.
+        </li>
+        <li>
+          <strong>Notificaciones:</strong> si las activas en un dispositivo, guardamos la dirección técnica que da tu navegador
+          para poder enviarte avisos. Se borra al cerrar sesión en ese dispositivo.
         </li>
         <li>
           <strong>Planes:</strong> el comprobante de pago que subes para activar un plan.
         </li>
         <li>
           <strong>Datos técnicos:</strong> registros de seguridad del servidor (por ejemplo, la dirección IP al iniciar sesión)
-          para detectar abusos.
+          para detectar abusos, y estadísticas de visitas <strong>anónimas</strong>: qué páginas se ven y de dónde llegan las
+          visitas (por ejemplo, desde un enlace de Facebook). Para contar visitantes usamos un código al azar guardado en tu
+          navegador, que no está unido a tu cuenta. No usamos Google Analytics ni servicios externos de estadísticas.
         </li>
       </ul>
 
@@ -258,14 +276,15 @@ export function Privacy() {
       <h2>6. Almacenamiento en tu dispositivo</h2>
       <p>
         Usamos el almacenamiento local del navegador para mantener tu sesión iniciada y recordar preferencias como el modo
-        ahorro de datos. Si instalas IslaMercado como aplicación, el navegador guarda una copia de la web para que cargue más rápido.
+        ahorro de datos, y un código al azar para las estadísticas anónimas de visitas. Si instalas IslaMercado como aplicación, el navegador guarda una copia de la web para que cargue más rápido.
         Puedes borrar todo esto desde los ajustes del navegador.
       </p>
 
       <h2>7. Cuánto tiempo los guardamos</h2>
       <p>
         Mientras tengas cuenta. Si eliminas un anuncio, se borra. Los comprobantes de pago de planes se conservan para poder
-        resolver reclamos, y los registros de moderación se guardan para prevenir abusos.
+        resolver reclamos, y los registros de moderación se guardan para prevenir abusos. Las estadísticas anónimas de visitas
+        se borran a los 13 meses.
       </p>
 
       <h2>8. Tus derechos: ver, corregir y borrar</h2>

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowUpDown, ChevronDown, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowUpDown, BellPlus, BellRing, ChevronDown, SlidersHorizontal, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { LISTING_SELECT, type Category, type Listing, type SortKey } from '../lib/types'
 import ListingCard from '../components/ListingCard'
@@ -8,6 +8,8 @@ import { EmptyState } from '../components/Pagination'
 import { PROVINCES, RATES, asCurrency } from '../lib/cuba'
 import { categoryStyle } from '../lib/categoryStyle'
 import { usePrefs } from '../context/PrefsContext'
+import { useAuth } from '../context/AuthContext'
+import { refreshCounts } from '../lib/alerts'
 
 const SORTS: { key: SortKey; label: string }[] = [
   { key: 'recientes', label: 'Más recientes' },
@@ -47,6 +49,9 @@ export default function Browse() {
   const [showFilters, setShowFilters] = useState(false)
   const [minInput, setMinInput] = useState(min)
   const [maxInput, setMaxInput] = useState(max)
+  const { user } = useAuth()
+  const [alertMsg, setAlertMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
+  const [saving, setSaving] = useState(false)
 
   // ?provincia=X en la URL (enlaces de la portada o el mapa) => preferencia global
   useEffect(() => {
@@ -102,7 +107,7 @@ export default function Browse() {
     if (sort === 'mas-vistos') query = query.order('views', { ascending: false })
     else if (sort === 'precio-asc') query = query.order('price_ref', { ascending: true })
     else if (sort === 'precio-desc') query = query.order('price_ref', { ascending: false })
-    else query = query.order('created_at', { ascending: false })
+    else query = query.order('bumped_at', { ascending: false })
 
     const from = (page - 1) * PAGE_SIZE
     query.range(from, from + PAGE_SIZE - 1).then(({ data, count }) => {
@@ -138,6 +143,27 @@ export default function Browse() {
   function applyPrice(e: FormEvent) {
     e.preventDefault()
     update({ min: minInput || null, max: maxInput || null })
+  }
+
+  // Alerta de búsqueda: palabra + categoría (una sola, no los grupos) + provincia
+  const alertCat = slug && !group ? categories.find((c) => c.slug === slug)?.id ?? null : null
+  const alertQ = q.trim().replace(/[<>"`%_\\]/g, '').slice(0, 80)
+  const canAlert = !!(alertQ || alertCat || province)
+  useEffect(() => setAlertMsg(null), [q, slug, province])
+
+  async function createAlert() {
+    if (!user) {
+      navigate('/entrar')
+      return
+    }
+    setSaving(true)
+    const { error } = await supabase
+      .from('saved_searches')
+      .insert({ user_id: user.id, q: alertQ || null, category_id: alertCat, province: province || null })
+    setSaving(false)
+    if (error) return setAlertMsg({ kind: 'err', text: error.message })
+    setAlertMsg({ kind: 'ok', text: 'Listo: te avisaremos cuando publiquen algo así.' })
+    refreshCounts()
   }
 
   function clearAll() {
@@ -182,6 +208,11 @@ export default function Browse() {
             </p>
           </div>
           <div className="section-tools">
+            {canAlert && (
+              <button type="button" className="btn btn-soft btn-sm" onClick={createAlert} disabled={saving || alertMsg?.kind === 'ok'} data-tour="alert" title="Recibe un aviso cuando publiquen algo que coincida con esta búsqueda">
+                {alertMsg?.kind === 'ok' ? <BellRing size={15} /> : <BellPlus size={15} />} {alertMsg?.kind === 'ok' ? 'Alerta creada' : 'Avísame'}
+              </button>
+            )}
             <button type="button" className="btn btn-light btn-sm only-mobile" onClick={() => setShowFilters((v) => !v)}>
               <SlidersHorizontal size={15} /> Filtros
             </button>
@@ -196,6 +227,11 @@ export default function Browse() {
             </label>
           </div>
         </div>
+        {alertMsg && (
+          <div className={`alert alert-${alertMsg.kind === 'ok' ? 'success' : 'error'} alert-inline`}>
+            {alertMsg.text} {alertMsg.kind === 'ok' && <Link to="/alertas">Ver mis alertas</Link>}
+          </div>
+        )}
         {chips.length > 0 && (
           <div className="chips">
             {chips.map((c) => (
@@ -291,7 +327,7 @@ export default function Browse() {
           ) : listings.length === 0 ? (
             <EmptyState
               title="No encontramos anuncios"
-              message="Prueba con otras palabras, otra provincia o menos filtros."
+              message={canAlert ? 'Prueba con otras palabras o menos filtros, o pulsa «Avísame» y te avisaremos cuando alguien lo publique.' : 'Prueba con otras palabras, otra provincia o menos filtros.'}
               action={<button type="button" className="btn btn-light" onClick={clearAll}>Limpiar filtros</button>}
             />
           ) : (

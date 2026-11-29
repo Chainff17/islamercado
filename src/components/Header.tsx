@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-
 import {
   LifeBuoy,
   Bell,
+  BellRing,
   ChevronDown,
   CornerDownLeft,
   Heart,
@@ -63,6 +64,7 @@ interface Counts {
   messages: number
   sales: number
   questions: number
+  alerts: number
 }
 
 export default function Header() {
@@ -74,7 +76,7 @@ export default function Header() {
   const [params] = useSearchParams()
   const [q, setQ] = useState(params.get('q') ?? '')
   const [categories, setCategories] = useState<Category[]>([])
-  const [counts, setCounts] = useState<Counts>({ messages: 0, sales: 0, questions: 0 })
+  const [counts, setCounts] = useState<Counts>({ messages: 0, sales: 0, questions: 0, alerts: 0 })
 
   const cats = useDropdown()
   const bell = useDropdown()
@@ -90,12 +92,12 @@ export default function Header() {
 
   useEffect(() => {
     if (!user) {
-      setCounts({ messages: 0, sales: 0, questions: 0 })
+      setCounts({ messages: 0, sales: 0, questions: 0, alerts: 0 })
       return
     }
     let active = true
     async function load() {
-      const [m, s, qq] = await Promise.all([
+      const [m, s, qq, al] = await Promise.all([
         supabase.from('messages').select('id', { count: 'exact', head: true }).eq('receiver_id', user!.id).is('read_at', null),
         supabase.from('orders').select('id', { count: 'exact', head: true }).eq('seller_id', user!.id).eq('status', 'pending'),
         supabase
@@ -103,8 +105,10 @@ export default function Header() {
           .select('id, listings!inner(seller_id)', { count: 'exact', head: true })
           .eq('listings.seller_id', user!.id)
           .is('answer', null),
+        supabase.rpc('my_search_alerts'),
       ])
-      if (active) setCounts({ messages: m.count ?? 0, sales: s.count ?? 0, questions: qq.count ?? 0 })
+      const alerts = ((al.data ?? []) as Array<{ new_count: number }>).reduce((n, a) => n + (Number(a.new_count) || 0), 0)
+      if (active) setCounts({ messages: m.count ?? 0, sales: s.count ?? 0, questions: qq.count ?? 0, alerts })
     }
     load()
     // Realtime (LiveNotifications) avisa al instante; el sondeo queda como respaldo
@@ -134,7 +138,7 @@ export default function Header() {
   const pendingReviews = isAdmin ? sellerStatus?.pending_reviews ?? 0 : 0
   const openReports = isAdmin ? sellerStatus?.open_reports ?? 0 : 0
   const reviewQueue = isAdmin ? sellerStatus?.moderation_queue ?? 0 : 0
-  const totalNotifs = counts.messages + counts.sales + counts.questions + pendingReviews + openReports + reviewQueue
+  const totalNotifs = counts.messages + counts.sales + counts.questions + counts.alerts + pendingReviews + openReports + reviewQueue
   // Contador en el título de la pestaña: "(3) IslaMercado…"
   useEffect(() => {
     const base = document.title.replace(/^\(\d+\)\s*/, '')
@@ -204,6 +208,7 @@ export default function Header() {
                   <NotifItem to="/mensajes" icon={<MessageCircle size={17} />} label="Mensajes sin leer" n={counts.messages} />
                   <NotifItem to="/mis-ventas" icon={<Receipt size={17} />} label="Ventas por confirmar" n={counts.sales} />
                   <NotifItem to="/mis-publicaciones" icon={<HelpCircle size={17} />} label="Preguntas sin responder" n={counts.questions} />
+                  <NotifItem to="/alertas" icon={<BellRing size={17} />} label="Anuncios nuevos en tus alertas" n={counts.alerts} />
                   {isAdmin && <NotifItem to="/admin" icon={<ShieldCheck size={17} />} label="Pagos de planes por aprobar" n={pendingReviews} />}
                   {isAdmin && <NotifItem to="/admin?tab=review" icon={<ShieldCheck size={17} />} label="Anuncios esperando revisión" n={reviewQueue} />}
                   {isAdmin && <NotifItem to="/admin?tab=reports" icon={<Flag size={17} />} label="Denuncias por revisar" n={openReports} />}
@@ -241,6 +246,7 @@ export default function Header() {
                     <Link to="/mis-ventas" className="menu-item"><Store size={16} /> Mis ventas</Link>
                     <Link to="/mensajes" className="menu-item"><MessageCircle size={16} /> Mensajes</Link>
                     <Link to="/favoritos" className="menu-item"><Heart size={16} /> Favoritos</Link>
+                    <Link to="/alertas" className="menu-item"><BellRing size={16} /> Mis alertas{counts.alerts > 0 && <span className="menu-count">{counts.alerts}</span>}</Link>
                     <Link to="/ayuda" className="menu-item"><LifeBuoy size={16} /> Cómo funciona</Link>
                     <button type="button" className="menu-item menu-danger" onClick={() => signOut().then(() => navigate('/')).catch(() => {})}>
                       <LogOut size={16} /> Cerrar sesión

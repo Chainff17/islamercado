@@ -157,3 +157,35 @@ self.addEventListener('notificationclick', (event) => {
     })(),
   )
 })
+
+// Notificaciones push (llegan aunque la web esté cerrada). Las envía la función «notify» de Supabase.
+self.addEventListener('push', (event) => {
+  let d = {}
+  try {
+    d = event.data ? event.data.json() : {}
+  } catch {
+    d = { title: 'IslaMercado', body: event.data ? event.data.text() : '' }
+  }
+  const to = typeof d.url === 'string' && d.url.startsWith('/') ? d.url : '/'
+  event.waitUntil(
+    (async () => {
+      // Si IslaMercado está abierto y a la vista, el aviso ya aparece dentro de la web
+      const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      if (wins.some((w) => w.url.startsWith(scopeUrl.href) && w.visibilityState === 'visible' && w.focused)) {
+        wins.forEach((w) => w.postMessage({ type: 'im:refresh' }))
+        return
+      }
+      await self.registration.showNotification(d.title || 'IslaMercado', {
+        body: d.body || '',
+        tag: d.tag || to,
+        renotify: true,
+        icon: new URL('icons/icon-192.png', scopeUrl).href,
+        badge: new URL('icons/icon-192.png', scopeUrl).href,
+        data: { url: new URL(`#${to}`, scopeUrl).href },
+      })
+    })(),
+  )
+})
+
+// El navegador renovó la suscripción: la web la volverá a guardar al abrirse (syncPushSubscription)
+self.addEventListener('pushsubscriptionchange', () => {})

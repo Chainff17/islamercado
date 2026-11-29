@@ -40,7 +40,7 @@ function applySort<T extends { order: (c: string, o: { ascending: boolean }) => 
   if (sort === 'mas-vistos') return q.order('views', { ascending: false })
   if (sort === 'precio-asc') return q.order('price_ref', { ascending: true })
   if (sort === 'precio-desc') return q.order('price_ref', { ascending: false })
-  return q.order('created_at', { ascending: false })
+  return q.order('bumped_at', { ascending: false })
 }
 
 export default function Home() {

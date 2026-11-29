@@ -120,6 +120,7 @@ export function planAmount(plan: Pick<Plan, 'price_usd'>, months: number, curren
 
 export function methodLabel(id: string): string {
   if (id === 'admin') return 'Alta del administrador'
+  if (id === 'referido') return 'Mes gratis por invitar'
   return SUB_PAYMENT_METHODS.find((m) => m.id === id)?.label ?? id
 }
 
@@ -179,4 +180,9 @@ export function planPerks(p: Plan): string[] {
   if (p.stats) out.push('Estadísticas de visitas por anuncio')
   out.push('Ventas con carrito, pedidos y WhatsApp')
   return out
+}
+
+/** Cada cuántas horas se puede «subir» un anuncio (igual que bump_interval_hours en la base de datos) */
+export function bumpIntervalHours(planId: string | null | undefined): number {
+  return planId === 'tienda' ? 24 : planId === 'negocio' ? 48 : 72
 }

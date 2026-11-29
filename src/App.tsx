@@ -10,6 +10,7 @@ import Tour from './components/Tour'
 import { LoadingBlock } from './components/Pagination'
 import { AuthLinkHandler, GlobalNotices } from './components/Security'
 import PlanExpiryNotice from './components/PlanExpiry'
+import { trackPage } from './lib/track'
 
 /**
  * Cada página se descarga solo cuando se visita (la portada va incluida): la primera carga gasta
@@ -55,6 +56,7 @@ const ResetPassword = page(() => import('./pages/RecoverPassword').then((m) => (
 const MapPage = page(() => import('./pages/MapPage'))
 const Admin = page(() => import('./pages/Admin'))
 const Help = page(() => import('./pages/Help'))
+const SearchAlerts = page(() => import('./pages/SearchAlerts'))
 
 // La app cargó bien: se permite otra recarga automática en el futuro
 window.setTimeout(() => sessionStorage.removeItem('im_chunk_reload'), 10_000)
@@ -67,10 +69,21 @@ function ScrollToTop() {
   return null
 }
 
+/** Estadísticas anónimas de visitas (ver lib/track.ts) */
+function VisitTracker() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const t = window.setTimeout(() => trackPage(pathname), 800)
+    return () => window.clearTimeout(t)
+  }, [pathname])
+  return null
+}
+
 export default function App() {
   return (
     <div className="app-shell">
       <ScrollToTop />
+      <VisitTracker />
       <AuthLinkHandler />
       <Header />
       <LiveNotifications />
@@ -91,6 +104,7 @@ export default function App() {
             <Route path="/mensajes" element={<Messages />} />
             <Route path="/mensajes/:listingId" element={<Messages />} />
             <Route path="/favoritos" element={<Favorites />} />
+            <Route path="/alertas" element={<SearchAlerts />} />
             <Route path="/publicar" element={<NewListing />} />
             <Route path="/editar/:id" element={<NewListing />} />
             <Route path="/carrito" element={<Cart />} />

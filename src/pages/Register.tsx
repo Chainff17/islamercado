@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { MailCheck } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Gift, MailCheck } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { Alert } from '../components/Pagination'
 import { PasswordInput, PasswordStrength } from '../components/Security'
@@ -8,6 +8,7 @@ import { authErrorEs, checkPassword, maskEmail } from '../lib/authSecurity'
 import { Captcha, CAPTCHA_WAIT } from '../components/Captcha'
 import { CAPTCHA_ENABLED } from '../lib/captcha'
 
+const INVITE_KEY = 'im_invite'
 const RESERVED = /^(admin|administra|islamercado|isla_mercado|soporte|moderador|staff|oficial|verificad)/i
 
 export default function Register() {
@@ -20,6 +21,16 @@ export default function Register() {
   const [resent, setResent] = useState('')
   const [captcha, setCaptcha] = useState<string | null>(null)
   const [captchaReset, setCaptchaReset] = useState(0)
+  const [params] = useSearchParams()
+  const [invite, setInvite] = useState(() => {
+    const fromUrl = (params.get('invite') ?? '').replace(/\D/g, '')
+    try {
+      if (fromUrl) localStorage.setItem(INVITE_KEY, fromUrl)
+      return fromUrl || localStorage.getItem(INVITE_KEY) || ''
+    } catch {
+      return fromUrl
+    }
+  })
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((prev) => ({ ...prev, [key]: value }))
@@ -37,11 +48,12 @@ export default function Register() {
     if (!pw.ok) return setError(`La contraseña no es segura: ${pw.issues.join(', ').toLowerCase()}.`)
     if (form.password !== form.confirm) return setError('Las contraseñas no coinciden.')
     if (!form.terms) return setError('Debes aceptar las normas de la comunidad.')
+    if (invite && !/^[1-9]\d{11}$/.test(invite)) return setError('El código de invitación debe tener 12 dígitos (es el número de usuario de quien te invitó). Puedes dejarlo vacío.')
     if (CAPTCHA_ENABLED && !captcha) return setError(CAPTCHA_WAIT)
 
     setLoading(true)
     try {
-      const { needsConfirmation } = await signUp(email, form.password, username, captcha ?? undefined)
+      const { needsConfirmation } = await signUp(email, form.password, username, captcha ?? undefined, /^[1-9]\d{11}$/.test(invite) ? invite : undefined)
       if (needsConfirmation) setSentTo(email)
       else navigate('/')
     } catch (err) {
@@ -101,6 +113,11 @@ export default function Register() {
       <form className="auth-card" onSubmit={onSubmit}>
         <h1>Crear cuenta</h1>
         <p className="auth-sub">Regístrate para publicar y contactar con vendedores.</p>
+        {invite && (
+          <div className="invite-banner">
+            <Gift size={18} /> Te invitó un vendedor de IslaMercado. ¡Bienvenido!
+          </div>
+        )}
 
         <label className="field">
           <span>Nombre de usuario</span>
@@ -141,6 +158,18 @@ export default function Register() {
         <label className="field">
           <span>Confirmar contraseña</span>
           <PasswordInput value={form.confirm} onChange={(v) => update('confirm', v)} autoComplete="new-password" />
+        </label>
+
+        <label className="field">
+          <span>Código de invitación <small className="muted">(opcional)</small></span>
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={15}
+            placeholder="Número de usuario de quien te invitó"
+            value={invite}
+            onChange={(e) => setInvite(e.target.value.replace(/[^\d ]/g, '').replace(/\s/g, ''))}
+          />
         </label>
 
         <label className="check-row">

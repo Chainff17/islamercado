@@ -4,6 +4,7 @@ import { Bell, HelpCircle, MessageCircle, Package, Receipt, X } from 'lucide-rea
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { ORDER_STATUS } from '../lib/cuba'
+import { syncPushSubscription } from '../lib/push'
 
 /**
  * Avisos en tiempo real (Supabase Realtime):
@@ -175,11 +176,21 @@ export default function LiveNotifications() {
     }
   }, [user, push])
 
+  // Push: con permiso concedido, este dispositivo queda suscrito a la cuenta (avisos con la web cerrada)
+  useEffect(() => {
+    if (!user) return
+    syncPushSubscription()
+    const onPerm = () => syncPushSubscription()
+    window.addEventListener('im:notif-permission', onPerm)
+    return () => window.removeEventListener('im:notif-permission', onPerm)
+  }, [user])
+
   // Al tocar una notificación del sistema (vía service worker) se navega dentro de la app
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return
     const onMsg = (e: MessageEvent) => {
       if (e.data?.type === 'im:navigate' && typeof e.data.to === 'string') navigate(e.data.to)
+      if (e.data?.type === 'im:refresh') window.dispatchEvent(new Event('im:refresh-counts'))
     }
     navigator.serviceWorker.addEventListener('message', onMsg)
     return () => navigator.serviceWorker.removeEventListener('message', onMsg)
@@ -245,7 +256,7 @@ export function DeviceNotificationsToggle({ compact = false }: { compact?: boole
     )
   }
   if (perm === 'granted')
-    return compact ? null : <p className="muted small">✓ Notificaciones activadas en este dispositivo.</p>
+    return compact ? null : <p className="muted small">✓ Notificaciones activadas en este dispositivo: te avisamos aunque tengas IslaMercado cerrado.</p>
   if (perm === 'denied')
     return compact ? null : (
       <p className="muted small">

@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { supabase } from '../lib/supabase'
+import { removePushSubscription } from '../lib/push'
 import type { Profile } from '../lib/types'
 import { authRedirectUrl } from '../lib/authSecurity'
 
@@ -23,7 +24,7 @@ interface AuthContextValue {
   /** mfaRequired = la cuenta tiene verificación en 2 pasos y falta introducir el código */
   signIn: (email: string, password: string, captchaToken?: string) => Promise<{ mfaRequired: boolean }>
   /** needsConfirmation = hay que confirmar el correo antes de entrar */
-  signUp: (email: string, password: string, username: string, captchaToken?: string) => Promise<{ needsConfirmation: boolean }>
+  signUp: (email: string, password: string, username: string, captchaToken?: string, invite?: string) => Promise<{ needsConfirmation: boolean }>
   resendConfirmation: (email: string, captchaToken?: string) => Promise<void>
   requestPasswordReset: (email: string, captchaToken?: string) => Promise<void>
   verifyRecoveryCode: (email: string, code: string) => Promise<void>
@@ -142,11 +143,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const clearRecovery = useCallback(() => setRecovery(false), [])
 
   const signUp = useCallback(
-    async (email: string, password: string, username: string, captchaToken?: string) => {
+    async (email: string, password: string, username: string, captchaToken?: string, invite?: string) => {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { username }, emailRedirectTo: authRedirectUrl(), captchaToken },
+        options: { data: invite ? { username, invite } : { username }, emailRedirectTo: authRedirectUrl(), captchaToken },
       })
       if (error) throw new Error(error.message)
       // Con confirmación obligatoria Supabase no devuelve sesión. Si el correo ya existía,
@@ -157,6 +158,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const signOut = useCallback(async (scope: 'local' | 'global' = 'local') => {
+    // Primero (aún con sesión) se borra la suscripción push de este dispositivo
+    await Promise.race([removePushSubscription(), new Promise((r) => setTimeout(r, 2500))])
     const { error } = await supabase.auth.signOut({ scope })
     if (error) throw new Error(error.message)
   }, [])

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CreditCard, House, ImageOff, MapPin, MessageCircle, Phone, Star, StickyNote, Store, User } from 'lucide-react'
+import { Check, Clock, CreditCard, House, ImageOff, MapPin, MessageCircle, PackageCheck, Phone, Star, StickyNote, Store, Truck, User, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import type { Order, OrderItem } from '../lib/types'
 import { useAuth } from '../context/AuthContext'
@@ -55,7 +55,12 @@ export default function Orders({ mode }: { mode: Mode }) {
   }, [load])
 
   async function setStatus(id: string, status: string) {
-    if (status === 'cancelled' && !window.confirm('¿Seguro que quieres cancelar este pedido?')) return
+    const ask: Record<string, string> = {
+      cancelled: isSales ? '¿Seguro que quieres rechazar/cancelar este pedido? El comprador será avisado.' : '¿Seguro que quieres cancelar este pedido?',
+      delivered: '¿Confirmas que ya recibiste el pedido completo y en buen estado? Esto cierra el pedido.',
+      shipped: '¿Marcar como enviado? El comprador tendrá 7 días para confirmar que lo recibió; si no lo hace, el pedido se cerrará solo.',
+    }
+    if (ask[status] && !window.confirm(ask[status])) return
     setError('')
     const { error: err } = await supabase.rpc('update_order_status', { p_order: id, p_status: status })
     if (err) return setError(err.message)
@@ -151,17 +156,27 @@ export default function Orders({ mode }: { mode: Mode }) {
                 <div className="order-actions">
                   {firstListing && <Link to={`/mensajes/${firstListing}`} className="btn btn-light btn-sm"><MessageCircle size={14} /> Mensajes</Link>}
                   {wa && <a href={wa} target="_blank" rel="noreferrer" className="btn btn-whatsapp btn-sm">WhatsApp</a>}
-                  {isSales && o.status === 'pending' && <button type="button" className="btn btn-primary btn-sm" onClick={() => setStatus(o.id, 'confirmed')}>Confirmar</button>}
-                  {isSales && o.status === 'confirmed' && <button type="button" className="btn btn-primary btn-sm" onClick={() => setStatus(o.id, 'shipped')}>Marcar enviado</button>}
-                  {isSales && o.status === 'shipped' && <button type="button" className="btn btn-primary btn-sm" onClick={() => setStatus(o.id, 'delivered')}>Marcar entregado</button>}
-                  {!isSales && ['confirmed', 'shipped'].includes(o.status) && <button type="button" className="btn btn-primary btn-sm" onClick={() => setStatus(o.id, 'delivered')}>Ya lo recibí</button>}
-                  {((isSales && !['delivered', 'cancelled'].includes(o.status)) || (!isSales && o.status === 'pending')) && (
-                    <button type="button" className="btn btn-ghost btn-sm text-danger" onClick={() => setStatus(o.id, 'cancelled')}>Cancelar</button>
+                  {isSales && o.status === 'pending' && (
+                    <>
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => setStatus(o.id, 'confirmed')}><Check size={14} /> Aceptar pedido</button>
+                      <button type="button" className="btn btn-ghost btn-sm text-danger" onClick={() => setStatus(o.id, 'cancelled')}><X size={14} /> Rechazar</button>
+                    </>
+                  )}
+                  {isSales && o.status === 'confirmed' && (
+                    <>
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => setStatus(o.id, 'shipped')}><Truck size={14} /> Marcar enviado</button>
+                      <button type="button" className="btn btn-ghost btn-sm text-danger" onClick={() => setStatus(o.id, 'cancelled')}>Cancelar</button>
+                    </>
+                  )}
+                  {!isSales && ['confirmed', 'shipped'].includes(o.status) && <button type="button" className="btn btn-primary btn-sm" onClick={() => setStatus(o.id, 'delivered')}><PackageCheck size={14} /> Confirmar que lo recibí</button>}
+                  {!isSales && o.status === 'pending' && (
+                    <button type="button" className="btn btn-ghost btn-sm text-danger" onClick={() => setStatus(o.id, 'cancelled')}>Cancelar pedido</button>
                   )}
                   {!isSales && o.status === 'delivered' && !reviewed.has(o.seller_id) && (
                     <button type="button" className="btn btn-soft btn-sm" onClick={() => setReviewFor(o.id)}><Star size={14} /> Calificar vendedor</button>
                   )}
                 </div>
+                <OrderNote o={o} isSales={isSales} />
                 {reviewFor === o.id && (
                   <div className="review-form">
                     <Stars value={rating} onChange={setRating} />
@@ -179,4 +194,29 @@ export default function Orders({ mode }: { mode: Mode }) {
       )}
     </div>
   )
+}
+
+const AUTO_CLOSE_DAYS = 7
+
+function OrderNote({ o, isSales }: { o: Order; isSales: boolean }) {
+  let text = ''
+  if (o.status === 'pending') {
+    text = isSales
+      ? 'Acepta el pedido si puedes cumplirlo, o recházalo para avisar al comprador.'
+      : 'Esperando a que el vendedor acepte tu pedido.'
+  } else if (o.status === 'confirmed') {
+    text = isSales
+      ? 'Pedido aceptado. Cuando lo entregues o envíes, márcalo como enviado.'
+      : 'El vendedor aceptó tu pedido. Cuando lo tengas en tus manos, confirma que lo recibiste.'
+  } else if (o.status === 'shipped') {
+    const since = new Date(o.shipped_at ?? o.updated_at).getTime()
+    const left = Math.max(0, Math.ceil((since + AUTO_CLOSE_DAYS * 864e5 - Date.now()) / 864e5))
+    text = isSales
+      ? `Esperando que el comprador confirme que lo recibió. Si no lo hace, se cerrará solo en ${left} día${left === 1 ? '' : 's'}.`
+      : `El vendedor lo marcó como enviado. Confirma cuando lo recibas (se cerrará solo en ${left} día${left === 1 ? '' : 's'}). Si hay un problema, escríbele antes.`
+  } else if (o.status === 'delivered' && o.auto_closed) {
+    text = 'Cerrado automáticamente: pasaron 7 días desde el envío sin confirmación del comprador.'
+  }
+  if (!text) return null
+  return <p className="order-note small muted"><Clock size={13} /> {text}</p>
 }

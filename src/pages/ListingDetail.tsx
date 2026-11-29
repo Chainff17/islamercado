@@ -15,6 +15,7 @@ import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { PlanBadge, useSellerBadges } from '../components/PlanBadge'
 import { ReportButton, SafetyTips, VerifiedBadge } from '../components/Security'
+import ShareBar from '../components/ShareBar'
 
 export default function ListingDetail() {
   const { id } = useParams<{ id: string }>()
@@ -434,6 +435,10 @@ export default function ListingDetail() {
                 <a href={`tel:${listing.phone}`} className="btn btn-light btn-block"><Phone size={16} /> {listing.phone}</a>
               )}
             </div>
+          )}
+
+          {listing.status === 'active' && !listing.blocked_at && listing.moderation_status !== 'pending' && listing.moderation_status !== 'rejected' && (
+            <ShareBar listing={listing} mine={isOwner} />
           )}
 
           {!isOwner && (

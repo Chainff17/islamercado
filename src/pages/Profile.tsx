@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Bell, Heart, KeyRound, LogOut, MonitorSmartphone, MessageCircle, Package, Plus, ShoppingBag, ShoppingCart, Store, Trash2 } from 'lucide-react'
+import { Bell, BellRing, Heart, KeyRound, LogOut, MonitorSmartphone, MessageCircle, Package, Plus, ShoppingBag, ShoppingCart, Store, Trash2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { initials } from '../lib/format'
@@ -10,6 +10,7 @@ import { PasswordInput, PasswordStrength, TwoFactorPanel } from '../components/S
 import { authErrorEs, checkPassword } from '../lib/authSecurity'
 import { DeviceNotificationsToggle } from '../components/LiveNotifications'
 import UserNumber from '../components/UserNumber'
+import InviteCard from '../components/InviteCard'
 
 /** Cambiar contraseña desde el perfil (pide la actual si la sesión no está verificada con 2FA). */
 function ChangePassword({ email }: { email: string }) {
@@ -277,8 +278,13 @@ export default function Profile() {
           <Link to="/favoritos" className="profile-link">
             <Heart size={18} className="pl-icon" /> Favoritos
           </Link>
+          <Link to="/alertas" className="profile-link">
+            <BellRing size={18} className="pl-icon" /> Mis alertas de búsqueda
+          </Link>
         </div>
       </div>
+
+      <InviteCard userNumber={profile?.user_number} />
 
       <h2 className="section-h security-h">Seguridad de la cuenta</h2>
       <div className="security-grid">
@@ -290,8 +296,8 @@ export default function Profile() {
             <Bell size={18} /> Avisos
           </h3>
           <p className="muted small">
-            Mientras tengas IslaMercado abierto te avisamos al momento de mensajes nuevos, preguntas en tus anuncios, pedidos y
-            cambios en tus compras. Actívalo también en este dispositivo para recibirlos con la pestaña en segundo plano.
+            Te avisamos al momento de mensajes nuevos, preguntas en tus anuncios, pedidos, cambios en tus compras y anuncios
+            nuevos de tus alertas. Actívalo en cada dispositivo (teléfono, PC) para recibirlos aunque IslaMercado esté cerrado.
           </p>
           <DeviceNotificationsToggle />
         </div>

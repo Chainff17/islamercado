@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react'
 import {
+  ArrowUpCircle,
   Bell,
+  BellPlus,
+  BellRing,
+  Gift,
   Bike,
   Camera,
   Check,
@@ -19,6 +23,7 @@ import {
   Search,
   Send,
   Share,
+  Share2,
   ShieldCheck,
   ShoppingBag,
   Smartphone,
@@ -512,7 +517,8 @@ export const comprar: Demo = {
     { caption: 'El carrito se actualiza. Ábrelo.', tap: [81, 7.2] },
     { caption: 'Revisa tu pedido y toca «Finalizar compra».', tap: [50, 94] },
     { caption: 'Elige pago (Transfermóvil, Zelle, efectivo) y entrega, y confirma.', tap: [50, 94], dur: 3200 },
-    { caption: '¡Pedido enviado! El vendedor lo confirma y coordinan la entrega.', dur: 3200 },
+    { caption: '¡Pedido enviado! El vendedor lo acepta (o rechaza) y coordinan la entrega.', dur: 3200 },
+    { caption: 'Cuando lo tengas en tus manos, toca «Confirmar que lo recibí». Si no, se cierra solo a los 7 días del envío.', tap: [50, 62], dur: 3800 },
   ],
   render: (s) => {
     if (s <= 1)
@@ -579,10 +585,27 @@ export const comprar: Demo = {
           <Btn className="dm-bottom">Confirmar pedido</Btn>
         </div>
       )
+    if (s === 4)
+      return (
+        <div className="dm-col">
+          <StatusBar />
+          <Done title="¡Pedido enviado!" sub="Yasmany recibió tu pedido. Te avisaremos cuando lo acepte." />
+        </div>
+      )
     return (
-      <div className="dm-col">
+      <div className="dm-col dm-in">
         <StatusBar />
-        <Done title="¡Pedido enviado!" sub="Yasmany recibió tu pedido. Te avisaremos cuando lo confirme." />
+        <AppBar back="Mis compras" />
+        <div className="dm-list">
+          <small className="dm-count">
+            <span className="dm-pill-st">En camino</span> Pedido #A1B2C3D4
+          </small>
+          <Card i={1} row />
+          <small className="dm-note">El vendedor lo marcó como enviado. Confirma cuando lo recibas.</small>
+          <Btn hl>
+            <Check size={10} /> Confirmar que lo recibí
+          </Btn>
+        </div>
       </div>
     )
   },
@@ -824,7 +847,7 @@ export const planes: Demo = {
 export const avisos: Demo = {
   id: 'avisos',
   title: 'Avisos y notificaciones',
-  desc: 'Entérate al momento de mensajes, ventas y preguntas.',
+  desc: 'Entérate al momento de mensajes, ventas, preguntas y alertas, aunque tengas IslaMercado cerrado.',
   Icon: Bell,
   link: { to: '/perfil', label: 'Activar avisos' },
   steps: [
@@ -992,5 +1015,161 @@ export const favoritos: Demo = {
   ),
 }
 
-export const FEATURE_DEMOS: Demo[] = [buscar, favoritos, comprar, mensajes, publicar, planes, avisos, seguridad]
+
+/* ---------- Alertas de búsqueda ---------- */
+export const alertas: Demo = {
+  id: 'alertas',
+  title: 'Alertas: «Avísame»',
+  desc: '¿No encuentras lo que buscas? Te avisamos cuando alguien lo publique.',
+  Icon: BellRing,
+  link: { to: '/alertas', label: 'Mis alertas' },
+  steps: [
+    { caption: 'Busca lo que necesitas, por ejemplo «bicicleta».', tap: [45, 15] },
+    { caption: 'Toca «Avísame» en los resultados.', tap: [76, 22] },
+    { caption: 'Listo: la alerta queda guardada en «Mis alertas».', dur: 3000 },
+    { caption: 'Cuando alguien publique una bicicleta, te llega un aviso al teléfono.', dur: 3600 },
+  ],
+  render: (s) =>
+    s < 3 ? (
+      <div className="dm-col">
+        <StatusBar />
+        <AppBar />
+        <div className={`dm-search-box ${s >= 0 ? 'is-focus' : ''}`}>
+          <Search size={10} />
+          {s === 0 ? <Typing text="bicicleta" /> : 'bicicleta'}
+          <span className="dm-enter">↵</span>
+        </div>
+        <div className="dm-row-between">
+          <small className="dm-count">0 resultados</small>
+          <Btn kind={s >= 2 ? 'outline' : 'primary'} hl={s === 1} className="dm-btn-sm">
+            {s >= 2 ? (
+              <>
+                <BellRing size={9} /> Alerta creada
+              </>
+            ) : (
+              <>
+                <BellPlus size={9} /> Avísame
+              </>
+            )}
+          </Btn>
+        </div>
+        <div className="dm-empty">
+          <Search size={20} />
+          <span>Aún no hay anuncios así.</span>
+        </div>
+        {s >= 2 && <div className="dm-toast dm-toast-bottom dm-in-up">✓ Te avisaremos cuando lo publiquen</div>}
+      </div>
+    ) : (
+      <HomeScreen withApp>
+        <div className="dm-sysnotif dm-in-down">
+          <img src={ICON} alt="" />
+          <span>
+            <b>Nuevo anuncio para tu alerta</b>
+            <small>Bicicleta de montaña — 90 USD · Holguín</small>
+          </span>
+        </div>
+      </HomeScreen>
+    ),
+}
+
+/* ---------- Vender más: compartir y subir ---------- */
+export const venderMas: Demo = {
+  id: 'vender-mas',
+  title: 'Vende más rápido: compartir y subir',
+  desc: 'Manda tu anuncio a tus grupos y vuelve a ponerlo arriba.',
+  Icon: Share2,
+  link: { to: '/mis-publicaciones', label: 'Mis anuncios' },
+  steps: [
+    { caption: 'En tu anuncio, toca WhatsApp, Telegram o Facebook para compartirlo en tus grupos.', tap: [22, 72], dur: 3400 },
+    { caption: 'En «Mis anuncios», toca «Subir» para ponerlo otra vez el primero en «Más recientes».', tap: [80, 40], dur: 3400 },
+    { caption: 'Puedes subir cada anuncio cada 72 h (48 h con Negocio, 24 h con Tienda).', dur: 3400 },
+  ],
+  render: (s) =>
+    s === 0 ? (
+      <div className="dm-col">
+        <StatusBar />
+        <AppBar back="Mi anuncio" />
+        <div className="dm-hero-img" style={{ background: PRODUCTS[2].c }}>
+          <Sofa size={40} strokeWidth={1.3} />
+        </div>
+        <div className="dm-detail">
+          <b className="dm-price">180 USD</b>
+          <span>Sofá 3 plazas · Holguín</span>
+          <small className="dm-count">Comparte tu anuncio</small>
+          <div className="dm-share">
+            <span className="is-wa is-hl">WhatsApp</span>
+            <span className="is-tg">Telegram</span>
+            <span className="is-fb">Facebook</span>
+          </div>
+        </div>
+      </div>
+    ) : (
+      <div className="dm-col dm-in">
+        <StatusBar />
+        <AppBar back="Mis anuncios" />
+        <div className="dm-list">
+          <div className="dm-row-between">
+            <Card i={2} row />
+            <Btn kind={s >= 2 ? 'outline' : 'primary'} hl={s === 1} className="dm-btn-sm">
+              <ArrowUpCircle size={9} /> {s >= 2 ? 'Subir en 72 h' : 'Subir'}
+            </Btn>
+          </div>
+          <Card i={3} row />
+        </div>
+        {s >= 2 && <div className="dm-toast dm-toast-bottom dm-in-up">↑ Tu anuncio volvió al principio</div>}
+      </div>
+    ),
+}
+
+/* ---------- Invitar ---------- */
+export const invitar: Demo = {
+  id: 'invitar',
+  title: 'Invita a un vendedor y gana 1 mes',
+  desc: 'Comparte tu enlace: cuando tu invitado active su plan, te regalamos 30 días.',
+  Icon: Gift,
+  link: { to: '/perfil', label: 'Mi enlace' },
+  steps: [
+    { caption: 'En «Mi perfil», copia tu enlace de invitación o mándalo por WhatsApp.', tap: [30, 58], dur: 3200 },
+    { caption: 'Tu amigo se registra con ese enlace (o escribe tu número de usuario).', dur: 3200 },
+    { caption: 'Cuando active su primer plan, te sumamos 30 días gratis al tuyo.', dur: 3400 },
+  ],
+  render: (s) =>
+    s === 0 ? (
+      <div className="dm-col">
+        <StatusBar />
+        <AppBar back="Mi perfil" />
+        <div className="dm-list">
+          <div className="dm-invite">
+            <Gift size={16} />
+            <b>Invita a un vendedor y gana 1 mes gratis</b>
+          </div>
+          <div className="dm-input">…/#/registro?invite=6412…</div>
+          <div className="dm-share">
+            <span className="is-wa is-hl">WhatsApp</span>
+            <span className="is-tg">Telegram</span>
+          </div>
+        </div>
+      </div>
+    ) : s === 1 ? (
+      <div className="dm-col dm-in">
+        <StatusBar />
+        <AppBar back="Crear cuenta" />
+        <div className="dm-list">
+          <div className="dm-invite is-ok">
+            <Gift size={12} /> Te invitó un vendedor de IslaMercado
+          </div>
+          <Field label="Nombre de usuario" value="Mailen" typing />
+          <Field label="Código de invitación" value="6412 6080 1150" />
+          <Btn>Crear cuenta</Btn>
+        </div>
+      </div>
+    ) : (
+      <div className="dm-col">
+        <StatusBar />
+        <Done Icon={Gift} title="¡+30 días de plan!" sub="Mailen activó su plan. Te sumamos un mes gratis." />
+      </div>
+    ),
+}
+
+export const FEATURE_DEMOS: Demo[] = [buscar, alertas, favoritos, comprar, mensajes, publicar, venderMas, planes, invitar, avisos, seguridad]
 export const INSTALL_DEMOS = { android: installAndroid, ios: installIos, desktop: installDesktop }
