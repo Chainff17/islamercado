@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { FileText, Lock } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { whatsappLink } from '../lib/cuba'
+import { CONTACT_EMAIL, mailto } from '../lib/site'
 
 const UPDATED = '27 de noviembre de 2026'
 
@@ -24,12 +25,18 @@ function useAdminWhatsapp() {
 
 function Contact() {
   const wa = useAdminWhatsapp()
-  return wa ? (
-    <a href={whatsappLink(wa, 'Hola, les escribo sobre IslaMercado (términos / privacidad).') ?? undefined} target="_blank" rel="noreferrer">
-      por WhatsApp
-    </a>
-  ) : (
-    <>por el WhatsApp de soporte que aparece en la página de Planes</>
+  return (
+    <>
+      al correo <a href={mailto('Consulta sobre IslaMercado')}>{CONTACT_EMAIL}</a>
+      {wa && (
+        <>
+          {' '}o{' '}
+          <a href={whatsappLink(wa, 'Hola, les escribo sobre IslaMercado (términos / privacidad).') ?? undefined} target="_blank" rel="noreferrer">
+            por WhatsApp
+          </a>
+        </>
+      )}
+    </>
   )
 }
 

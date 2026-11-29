@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Routes, Route, useLocation, Link } from 'react-router-dom'
-import { TreePalm } from 'lucide-react'
+import { Mail, TreePalm } from 'lucide-react'
+import { CONTACT_EMAIL, mailto } from './lib/site'
 import Header from './components/Header'
 import Home from './pages/Home'
 import Browse from './pages/Browse'
@@ -101,6 +102,9 @@ export default function App() {
               </span>
             </Link>
             <p>Compra y vende con la gente de aquí. De Pinar del Río a Guantánamo, todo en un solo lugar.</p>
+            <a className="footer-mail" href={mailto('Consulta sobre IslaMercado')}>
+              <Mail size={15} strokeWidth={1.8} /> {CONTACT_EMAIL}
+            </a>
           </div>
           <nav>
             <strong>Comprar</strong>
