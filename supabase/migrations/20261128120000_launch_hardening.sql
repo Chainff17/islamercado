@@ -69,6 +69,17 @@ WHERE i.email = lower(u.email) AND u.email_confirmed_at IS NOT NULL;
 -- ---------------------------------------------------------------------------
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS verified_at timestamptz;
 
+-- Columnas de moderación (se usan en las funciones de abajo)
+ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS moderation_status text NOT NULL DEFAULT 'approved';
+ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS moderation_note text;
+ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS moderated_at timestamptz;
+ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS moderated_by uuid REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS submitted_at timestamptz;
+DO $$ BEGIN
+  ALTER TABLE public.listings ADD CONSTRAINT listings_moderation_status_check CHECK (moderation_status IN ('pending','approved','rejected'));
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+CREATE INDEX IF NOT EXISTS idx_listings_moderation_pending ON public.listings(submitted_at) WHERE moderation_status = 'pending';
+
 -- Cuenta nueva: menos de 7 días y sin verificar
 CREATE OR REPLACE FUNCTION public.account_is_new(p_uid uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -133,15 +144,6 @@ END; $$;
 -- ---------------------------------------------------------------------------
 -- 4. Moderación de anuncios
 -- ---------------------------------------------------------------------------
-ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS moderation_status text NOT NULL DEFAULT 'approved';
-ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS moderation_note text;
-ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS moderated_at timestamptz;
-ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS moderated_by uuid REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS submitted_at timestamptz;
-DO $$ BEGIN
-  ALTER TABLE public.listings ADD CONSTRAINT listings_moderation_status_check CHECK (moderation_status IN ('pending','approved','rejected'));
-EXCEPTION WHEN duplicate_object THEN NULL; END $$;
-CREATE INDEX IF NOT EXISTS idx_listings_moderation_pending ON public.listings(submitted_at) WHERE moderation_status = 'pending';
 
 -- Palabras y frases vigiladas: 'review' = el anuncio pasa a revisión; 'block' = no se puede publicar
 CREATE TABLE IF NOT EXISTS public.moderation_terms (
