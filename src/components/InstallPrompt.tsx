@@ -1,22 +1,11 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Download, Share, X } from 'lucide-react'
-
-/** Evento no estándar de Chrome/Edge/Android para instalar la PWA. */
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
-}
+import { useInstall } from '../lib/install'
 
 const DISMISS_KEY = 'im_install_dismissed'
 const VISITS_KEY = 'im_visits'
 const DISMISS_DAYS = 30
-
-function isStandalone() {
-  return (
-    window.matchMedia?.('(display-mode: standalone)').matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  )
-}
 
 function recentlyDismissed() {
   const t = Number(localStorage.getItem(DISMISS_KEY) || 0)
@@ -25,72 +14,55 @@ function recentlyDismissed() {
 
 /** Banner discreto para instalar IslaMercado como app (Android/escritorio) o instrucciones en iPhone. */
 export default function InstallPrompt() {
-  const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null)
-  const [ios, setIos] = useState(false)
-  const [hidden, setHidden] = useState(true)
+  const { canPrompt, installed, platform, install } = useInstall()
+  const [visits, setVisits] = useState(0)
+  const [dismissed, setDismissed] = useState(true)
+  const [tourActive, setTourActive] = useState(false)
 
   useEffect(() => {
-    if (isStandalone() || recentlyDismissed()) return
-    const visits = Number(localStorage.getItem(VISITS_KEY) || 0) + 1
-    localStorage.setItem(VISITS_KEY, String(visits))
-
-    const onPrompt = (e: Event) => {
-      e.preventDefault()
-      setDeferred(e as BeforeInstallPromptEvent)
-      setHidden(false)
-    }
-    const onInstalled = () => {
-      setHidden(true)
-      setDeferred(null)
-    }
-    window.addEventListener('beforeinstallprompt', onPrompt)
-    window.addEventListener('appinstalled', onInstalled)
-
-    // iPhone/iPad en Safari: no hay botón de instalar, se explica cómo hacerlo (a partir de la 2.ª visita)
-    const ua = navigator.userAgent
-    const isIos = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)
-    const isSafari = /safari/i.test(ua) && !/crios|fxios|edgios/i.test(ua)
-    if (isIos && isSafari && visits >= 2) {
-      setIos(true)
-      setHidden(false)
-    }
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt)
-      window.removeEventListener('appinstalled', onInstalled)
-    }
+    const v = Number(localStorage.getItem(VISITS_KEY) || 0) + 1
+    localStorage.setItem(VISITS_KEY, String(v))
+    setVisits(v)
+    setDismissed(recentlyDismissed())
+    // No mostrar el banner encima de la guía interactiva
+    const onTour = (e: Event) => setTourActive(!!(e as CustomEvent<boolean>).detail)
+    window.addEventListener('im:tour', onTour)
+    return () => window.removeEventListener('im:tour', onTour)
   }, [])
+
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
+  const iosSafari = platform === 'ios' && /safari/i.test(ua) && !/crios|fxios|edgios/i.test(ua)
+  const showIos = iosSafari && visits >= 2
 
   function dismiss() {
     localStorage.setItem(DISMISS_KEY, String(Date.now()))
-    setHidden(true)
+    setDismissed(true)
   }
 
-  async function install() {
-    if (!deferred) return
-    await deferred.prompt()
-    const { outcome } = await deferred.userChoice
-    if (outcome === 'dismissed') localStorage.setItem(DISMISS_KEY, String(Date.now()))
-    setDeferred(null)
-    setHidden(true)
+  async function onInstall() {
+    const ok = await install()
+    if (!ok) dismiss()
   }
 
-  if (hidden || (!deferred && !ios)) return null
+  if (installed || dismissed || tourActive || (!canPrompt && !showIos)) return null
   return (
     <div className="install-banner" role="dialog" aria-label="Instalar IslaMercado">
       <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" width={40} height={40} />
       <div className="install-text">
         <strong>Instala IslaMercado</strong>
-        {ios ? (
-          <span>
-            Toca <Share size={13} aria-label="Compartir" /> y luego «Añadir a pantalla de inicio». Abre más rápido y gasta menos
-            datos.
-          </span>
-        ) : (
+        {canPrompt ? (
           <span>Ábrela desde tu pantalla de inicio: más rápida, gasta menos datos y te avisa de mensajes.</span>
+        ) : (
+          <span>
+            Toca <Share size={13} aria-label="Compartir" /> y luego «Añadir a pantalla de inicio».{' '}
+            <Link to="/ayuda?tema=instalar" onClick={dismiss}>
+              Ver cómo
+            </Link>
+          </span>
         )}
       </div>
-      {!ios && (
-        <button type="button" className="btn btn-primary btn-sm" onClick={install}>
+      {canPrompt && (
+        <button type="button" className="btn btn-primary btn-sm" onClick={onInstall}>
           <Download size={15} /> Instalar
         </button>
       )}
