@@ -14,7 +14,6 @@ import {
   Handshake,
   ShieldCheck,
   SlidersHorizontal,
-  Sun,
   Smartphone,
   Banknote,
   Truck,
@@ -26,6 +25,7 @@ import { EmptyState } from '../components/Pagination'
 import { usePrefs } from '../context/PrefsContext'
 import { categoryStyle, FEATURED_CATEGORIES } from '../lib/categoryStyle'
 import { PlanBadge } from '../components/PlanBadge'
+import { CubanFlag, ProvinceExplorer, TileStrip } from '../components/Cubania'
 
 type HomeSort = 'recientes' | 'mas-vistos' | 'precio-asc' | 'precio-desc'
 
@@ -88,7 +88,7 @@ export default function Home() {
       <section className={`hero ${ahorro ? 'hero-lite' : ''}`}>
         <div className="hero-copy">
           <span className="eyebrow">
-            <Sun size={15} strokeWidth={1.8} /> De Cuba, para Cuba
+            <CubanFlag size={20} /> De Cuba, para Cuba
           </span>
           <h1 className="hero-title">
             Tu isla, <em>tu mercado.</em>
@@ -96,7 +96,7 @@ export default function Home() {
           <p className="hero-sub">
             Compra y vende con la gente de aquí.
             <br />
-            Todo lo que necesitas, en un solo lugar.
+            Lo que te hace falta, aquí lo resuelves.
           </p>
           <div className="hero-actions">
             <Link to="/buscar" className="btn btn-olive btn-lg">
@@ -187,8 +187,9 @@ export default function Home() {
           </div>
         ) : recent.length === 0 ? (
           <EmptyState
-            title={province ? `Aún no hay anuncios en ${province}` : 'Aún no hay anuncios'}
-            message="Sé el primero en publicar y llega a compradores de tu zona."
+            art
+            title={province ? `En ${province} no hay ná todavía` : 'Aquí no hay ná todavía'}
+            message="¡Arranca tú! Sé el primero en publicar y llega a compradores de tu zona."
             action={<Link to="/publicar" className="btn btn-primary">Publicar anuncio</Link>}
           />
         ) : (
@@ -252,8 +253,19 @@ export default function Home() {
         </section>
       )}
 
+      <section className="section">
+        <div className="section-head">
+          <h2 className="section-title">
+            <MapPin size={22} strokeWidth={1.6} className="title-icon" /> Explora tu provincia
+          </h2>
+          <span className="muted small">De Pinar del Río a Guantánamo, pasando por la Isla</span>
+        </div>
+        <ProvinceExplorer current={province || undefined} />
+      </section>
+
       <section className="section how">
-        <h2 className="section-title">Así de fácil</h2>
+        <TileStrip className="how-tiles" />
+        <h2 className="section-title">Así de fácil, sin mucha muela</h2>
         <div className="how-grid">
           <div className="how-step">
             <span className="how-icon"><Camera size={22} strokeWidth={1.6} /></span>
@@ -262,17 +274,17 @@ export default function Home() {
           </div>
           <div className="how-step">
             <span className="how-icon"><MessageCircle size={22} strokeWidth={1.6} /></span>
-            <h3>Conversa</h3>
-            <p>Pregunta, negocia y coordina por mensajes o WhatsApp, sin intermediarios.</p>
+            <h3>Cuadra con el vendedor</h3>
+            <p>Pregunta, negocia y cuadra la entrega por mensajes o WhatsApp, sin intermediarios.</p>
           </div>
           <div className="how-step">
             <span className="how-icon"><Handshake size={22} strokeWidth={1.6} /></span>
-            <h3>Cierra el trato</h3>
-            <p>Paga contra entrega o por Transfermóvil y califica al vendedor.</p>
+            <h3>Cierra el negocio</h3>
+            <p>Paga contra entrega o por Transfermóvil y califica al vendedor. ¡Y a disfrutarlo!</p>
           </div>
         </div>
         <div className="trust-row">
-          <span><Truck size={16} strokeWidth={1.7} /> Entrega en las 16 provincias</span>
+          <span><Truck size={16} strokeWidth={1.7} /> De Pinar a Guantánamo: las 16 provincias</span>
           <span><Smartphone size={16} strokeWidth={1.7} /> Transfermóvil y Zelle</span>
           <span><Banknote size={16} strokeWidth={1.7} /> CUP · USD · MLC</span>
           <span><ShieldCheck size={16} strokeWidth={1.7} /> Vendedores con reseñas</span>
@@ -281,8 +293,8 @@ export default function Home() {
 
       <section className="sell-band">
         <div>
-          <h2>¿Quieres vender en IslaMercado?</h2>
-          <p>Elige tu plan desde 5 USD al mes y llega a compradores de toda Cuba. Comprar siempre es gratis.</p>
+          <h2>¿Tienes algo pa’ vender?</h2>
+          <p>Elige tu plan desde 5 USD al mes y llega a compradores de toda la Isla. Comprar siempre es gratis.</p>
         </div>
         <Link to="/planes" className="btn btn-primary btn-lg">
           Ver planes <ArrowRight size={17} />

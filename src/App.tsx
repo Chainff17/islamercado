@@ -10,6 +10,7 @@ import Tour from './components/Tour'
 import { LoadingBlock } from './components/Pagination'
 import { AuthLinkHandler, GlobalNotices } from './components/Security'
 import PlanExpiryNotice from './components/PlanExpiry'
+import { CubanFlag, DichoDelDia, TileStrip } from './components/Cubania'
 import { trackPage } from './lib/track'
 
 /**
@@ -128,6 +129,7 @@ export default function App() {
         </Suspense>
       </main>
       <footer className="site-footer">
+        <TileStrip className="footer-tiles" />
         <div className="container footer-grid">
           <div className="footer-brand">
             <Link to="/" className="logo logo-sm">
@@ -139,6 +141,7 @@ export default function App() {
               </span>
             </Link>
             <p>Compra y vende con la gente de aquí. De Pinar del Río a Guantánamo, todo en un solo lugar.</p>
+            <DichoDelDia />
             <a className="footer-mail" href={mailto('Consulta sobre IslaMercado')}>
               <Mail size={15} strokeWidth={1.8} /> {CONTACT_EMAIL}
             </a>
@@ -177,7 +180,7 @@ export default function App() {
         </div>
         <div className="container footer-bottom">
           <span>
-            © {new Date().getFullYear()} IslaMercado · Hecho con cariño en Cuba · <Link to="/terminos">Términos</Link> ·{' '}
+            © {new Date().getFullYear()} IslaMercado · Hecho con cariño en Cuba <CubanFlag size={16} /> · <Link to="/terminos">Términos</Link> ·{' '}
             <Link to="/privacidad">Privacidad</Link>
           </span>
           <span>Pagos: Transfermóvil · Zelle · efectivo CUP, USD o MLC</span>

@@ -101,7 +101,7 @@ export default function SellerProfile() {
       <section className="section">
         <h2 className="section-title">Publicaciones</h2>
         {listings.length === 0 ? (
-          <EmptyState title="Este vendedor no tiene publicaciones activas" />
+          <EmptyState title="Este vendedor no tiene nada a la venta ahora mismo" />
         ) : (
           <div className="listing-grid">
             {listings.map((l) => (

@@ -326,7 +326,8 @@ export default function Browse() {
             </div>
           ) : listings.length === 0 ? (
             <EmptyState
-              title="No encontramos anuncios"
+              art
+              title="No apareció nada… todavía"
               message={canAlert ? 'Prueba con otras palabras o menos filtros, o pulsa «Avísame» y te avisaremos cuando alguien lo publique.' : 'Prueba con otras palabras, otra provincia o menos filtros.'}
               action={<button type="button" className="btn btn-light" onClick={clearAll}>Limpiar filtros</button>}
             />

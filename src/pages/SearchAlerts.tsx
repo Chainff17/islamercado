@@ -60,8 +60,9 @@ export default function SearchAlerts() {
         <LoadingBlock />
       ) : alerts.length === 0 ? (
         <EmptyState
-          title="Aún no tienes alertas"
-          message="Busca lo que necesitas (por ejemplo «bicicleta» en La Habana) y pulsa «Avísame»."
+          art
+          title="Todavía no estás velando nada"
+          message="Busca lo que necesitas (por ejemplo «bicicleta» en La Habana), pulsa «Avísame» y nosotros te lo velamos."
           action={<Link to="/buscar" className="btn btn-primary"><Search size={16} /> Buscar</Link>}
         />
       ) : (

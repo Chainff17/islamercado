@@ -141,7 +141,7 @@ export default function MyListings() {
       {loading ? (
         <LoadingBlock />
       ) : items.length === 0 ? (
-        <EmptyState title="No tienes publicaciones" message="Vende lo que ya no usas en minutos." action={<Link to="/publicar" className="btn btn-primary">Publicar ahora</Link>} />
+        <EmptyState art title="Tu puesto está vacío" message="Vende lo que ya no usas en minutos: una foto, el precio y ¡a vender!" action={<Link to="/publicar" className="btn btn-primary">Publicar ahora</Link>} />
       ) : (
         <div className="card mylist">
           {items.map((l) => (

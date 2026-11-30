@@ -116,8 +116,9 @@ export default function Orders({ mode }: { mode: Mode }) {
         <LoadingBlock />
       ) : shown.length === 0 ? (
         <EmptyState
-          title={isSales ? 'Aún no tienes ventas' : 'Aún no has comprado nada'}
-          message={isSales ? 'Publica artículos para empezar a vender.' : 'Explora el mercado y encuentra lo que necesitas.'}
+          art
+          title={isSales ? 'Todavía no has vendido nada' : 'Todavía no has resuelto nada por aquí'}
+          message={isSales ? 'Publica tus cosas y verás cómo se mueven.' : 'Date una vuelta por el mercado: lo que buscas, seguro alguien lo tiene.'}
           action={<Link to={isSales ? '/publicar' : '/buscar'} className="btn btn-primary">{isSales ? 'Publicar' : 'Explorar'}</Link>}
         />
       ) : (

@@ -25,8 +25,9 @@ export default function Cart() {
   if (items.length === 0)
     return (
       <EmptyState
-        title="Tu carrito está vacío"
-        message="Explora los anuncios y guarda aquí lo que quieras comprar."
+        art
+        title="Tu jaba está vacía"
+        message="Date una vuelta por los anuncios y echa en el carrito lo que quieras comprar."
         action={<Link to="/buscar" className="btn btn-primary">Ver anuncios</Link>}
       />
     )

@@ -227,6 +227,7 @@ export default function Header() {
                 {account.open && (
                   <div className="menu menu-right">
                     <div className="menu-user">
+                      <span className="menu-hello">¿Qué bolá?</span>
                       <strong>{displayName}</strong>
                       <span>{user.email}</span>
                     </div>
