@@ -177,8 +177,9 @@ export default function ListingDetail() {
   if (!listing)
     return (
       <EmptyState
-        title="Publicación no encontrada"
-        message="La publicación que buscas no existe o ya no está disponible."
+        art
+        title="Ese anuncio voló"
+        message="Ya no está disponible: puede que lo hayan vendido o retirado."
         action={<Link to="/buscar" className="btn btn-outline">Volver a explorar</Link>}
       />
     )

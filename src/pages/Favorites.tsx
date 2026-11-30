@@ -61,8 +61,9 @@ export default function Favorites() {
       </div>
       {listings.length === 0 ? (
         <EmptyState
-          title="Aún no tienes favoritos"
-          message="Guarda los artículos que te gusten para encontrarlos aquí."
+          art
+          title="Todavía no le has echado el ojo a nada"
+          message="Toca el corazón en lo que te guste y aquí lo tendrás guardadito."
           action={
             <Link to="/buscar" className="btn btn-primary">
               Explorar artículos

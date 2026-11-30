@@ -190,8 +190,9 @@ export default function Messages() {
   if (conversations.length === 0)
     return (
       <EmptyState
-        title="No tienes conversaciones"
-        message="Cuando contactes a un vendedor, aquí aparecerá la conversación."
+        art
+        title="Nadie te ha escrito todavía"
+        message="Cuando le escribas a un vendedor, aquí verás la conversación. ¡Pregunta sin pena!"
         action={
           <Link to="/buscar" className="btn btn-outline">
             Ir a explorar
