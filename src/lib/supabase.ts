@@ -29,7 +29,7 @@ const anonKey = pick(import.meta.env.VITE_SUPABASE_ANON_KEY, PUBLIC_SUPABASE_ANO
 /**
  * Hash con el que se abrió la página, capturado ANTES de crear el cliente: los enlaces de
  * los correos (confirmar cuenta, recuperar contraseña) llegan como #access_token=…&type=…
- * o #error=…, y con HashRouter hay que redirigir a una ruta válida después de procesarlos.
+ * o #error=…, y hay que redirigir a una ruta válida después de procesarlos.
  */
 export const INITIAL_URL_HASH = typeof window !== 'undefined' ? window.location.hash : ''
 

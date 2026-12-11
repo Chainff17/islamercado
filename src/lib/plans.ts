@@ -142,11 +142,18 @@ export async function fetchPlans(): Promise<Plan[]> {
 }
 
 export async function fetchSettings(): Promise<Record<string, string>> {
-  const { data } = await supabase.from('app_settings').select('key, value')
+  const { data } = await supabase.from('app_settings').select('key, value, updated_at')
   const out: Record<string, string> = {}
-  for (const r of data ?? []) out[r.key] = r.value
+  for (const r of data ?? []) {
+    out[r.key] = r.value
+    // Fecha de la última actualización real (p. ej. «cup_rate@» = cuándo cambió la tasa)
+    if (r.updated_at) out[`${r.key}@`] = r.updated_at
+  }
   return out
 }
+
+/** ¿Es un plan gratuito? */
+export const isFreePlan = (p: Pick<Plan, 'price_usd'> | null | undefined) => !!p && Number(p.price_usd) === 0
 
 // ── Comprobantes de pago (bucket privado payment-receipts) ─────────────────
 const RECEIPTS = 'payment-receipts'

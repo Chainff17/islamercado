@@ -33,7 +33,7 @@ export default function NewListing() {
   const { user, profile, loading: authLoading } = useAuth()
   const navigate = useNavigate()
   const fileRef = useRef<HTMLInputElement>(null)
-  const { canSell, plan, plans, isAdmin, status: sellerStatus, loading: sellerLoading, refresh: refreshSeller } = useSeller()
+  const { canSell, limitsPlan: plan, onFreePlan, plans, isAdmin, status: sellerStatus, loading: sellerLoading, refresh: refreshSeller } = useSeller()
   /** Fotos permitidas según el plan (el administrador no tiene límite de plan) */
   const maxPhotos = isAdmin ? 12 : plan?.max_photos ?? 4
   const atListingLimit =
@@ -192,7 +192,7 @@ export default function NewListing() {
           {!pending && (
             <div className="plan-gate-grid">
               {plans
-                .filter((p) => p.active)
+                .filter((p) => p.active && Number(p.price_usd) > 0)
                 .map((p) => (
                   <Link key={p.id} to={`/planes?plan=${p.id}`} className={`plan-mini ${p.highlight ? 'is-highlight' : ''}`}>
                     <strong>{p.name}</strong>
@@ -240,7 +240,7 @@ export default function NewListing() {
           {isAdmin
             ? 'Publicas como administrador. Buenas fotos y una descripción clara venden más rápido.'
             : plan
-              ? `Plan ${plan.name}: ${sellerStatus?.active_listings ?? 0} de ${plan.max_listings ?? '∞'} anuncios activos · hasta ${maxPhotos} fotos.`
+              ? `${onFreePlan ? `Plan gratis ${plan.name}` : `Plan ${plan.name}`}: ${sellerStatus?.active_listings ?? 0} de ${plan.max_listings ?? '∞'} anuncios activos · hasta ${maxPhotos} fotos.`
               : 'Buenas fotos y una descripción clara venden más rápido.'}
         </p>
       </div>
@@ -253,8 +253,8 @@ export default function NewListing() {
       )}
       {atListingLimit && (
         <Alert kind="info">
-          Ya tienes {sellerStatus?.active_listings} anuncios activos, el máximo de tu plan {plan?.name}.{' '}
-          <Link to="/mis-publicaciones">Pausa alguno</Link> o <Link to="/planes">mejora tu plan</Link> para publicar más.
+          Ya tienes {sellerStatus?.active_listings} anuncios activos, el máximo de tu plan {onFreePlan ? `gratis ${plan?.name}` : plan?.name}.{' '}
+          <Link to="/mis-publicaciones">Pausa alguno</Link> o <Link to="/planes">{onFreePlan ? 'elige un plan de pago' : 'mejora tu plan'}</Link> para publicar más.
         </Alert>
       )}
 

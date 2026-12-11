@@ -69,10 +69,10 @@ export function checkPassword(pw: string, context: string[] = []): PasswordCheck
   return { score: s, label: labels[s], ok: issues.length === 0, issues }
 }
 
-/** URL a la que vuelven los enlaces de los correos (raíz del sitio, sin hash: HashRouter). */
+/** URL a la que vuelven los enlaces de los correos: siempre la portada (…/islamercado/). */
 export function authRedirectUrl(): string {
   if (typeof window === 'undefined') return ''
-  return window.location.origin + window.location.pathname
+  return window.location.origin + import.meta.env.BASE_URL
 }
 
 /** Ofusca un correo para mostrarlo: ju***@gmail.com */

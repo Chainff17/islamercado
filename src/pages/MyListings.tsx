@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpCircle, BadgeCheck, EyeOff, ImageOff, Share2, Sparkles, Star, TrendingUp } from 'lucide-react'
 import { useSeller } from '../context/SellerContext'
+import { SellerOnboarding } from '../components/SellerOnboarding'
 import { bumpIntervalHours, daysLeft } from '../lib/plans'
 import { shareListing } from '../lib/share'
 import { formatDate } from '../lib/format'
@@ -16,7 +17,7 @@ const STATUS_LABEL: Record<string, string> = { active: 'Activa', paused: 'Pausad
 
 export default function MyListings() {
   const { user, loading: authLoading } = useAuth()
-  const { plan, isAdmin, canSell, status: sellerStatus, refresh: refreshSeller } = useSeller()
+  const { plan: paidPlan, limitsPlan: plan, onFreePlan, isAdmin, canSell, status: sellerStatus, refresh: refreshSeller } = useSeller()
   const [items, setItems] = useState<Listing[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -75,7 +76,7 @@ export default function MyListings() {
   const top = showStats ? [...items].filter((l) => l.status === 'active').sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 3) : []
   const sub = sellerStatus?.subscription
   const bumpHours = bumpIntervalHours(plan?.id)
-  const canBump = isAdmin || canSell
+  const canBump = isAdmin || !!paidPlan
 
   return (
     <div className="page">
@@ -88,7 +89,21 @@ export default function MyListings() {
       </div>
       {!isAdmin && (
         <div className={`panel plan-strip ${canSell ? '' : 'is-off'}`}>
-          {canSell && plan && sub ? (
+          {canSell && onFreePlan && plan ? (
+            <>
+              <BadgeCheck size={20} className="plan-strip-icon" />
+              <div className="plan-strip-info">
+                <strong>Plan gratis {plan.name}</strong>
+                <span className="muted small">
+                  {activeCount} de {plan.max_listings ?? '∞'} anuncios activos · {plan.max_photos} fotos por anuncio. Con un plan de
+                  pago tienes más anuncios y fotos, destacados y el botón «Subir».
+                </span>
+              </div>
+              <Link to="/planes" className="btn btn-outline btn-sm">
+                <Sparkles size={15} /> Vender más
+              </Link>
+            </>
+          ) : canSell && plan && sub ? (
             <>
               <BadgeCheck size={20} className="plan-strip-icon" />
               <div className="plan-strip-info">
@@ -141,7 +156,7 @@ export default function MyListings() {
       {loading ? (
         <LoadingBlock />
       ) : items.length === 0 ? (
-        <EmptyState art title="Tu puesto está vacío" message="Vende lo que ya no usas en minutos: una foto, el precio y ¡a vender!" action={<Link to="/publicar" className="btn btn-primary">Publicar ahora</Link>} />
+        <SellerOnboarding />
       ) : (
         <div className="card mylist">
           {items.map((l) => (

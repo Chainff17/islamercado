@@ -291,7 +291,7 @@ export default function Profile() {
         <ChangePassword email={user.email} />
         <TwoFactorPanel highlight={!!status?.admin_role} />
         <SessionsCard />
-        <div className="card security-card">
+        <div className="card security-card" id="avisos">
           <h3 className="card-h">
             <Bell size={18} /> Avisos
           </h3>

@@ -19,8 +19,8 @@
     { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Publicar anuncio", "short_name": "Publicar", "url": "./#/publicar", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Mensajes", "url": "./#/mensajes", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Buscar", "url": "./#/buscar", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Publicar anuncio", "short_name": "Publicar", "url": "./publicar", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Mensajes", "url": "./mensajes", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Buscar", "url": "./buscar", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

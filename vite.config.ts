@@ -33,11 +33,13 @@ function securityHeaders(): Plugin {
   }
 }
 
-// base: './' permite desplegar tanto en raíz como en un subpath
-// (p. ej. https://chainff17.github.io/islamercado/) sin romper las rutas.
+// Rutas limpias (sin #) para que Google indexe cada anuncio: la web vive en
+// https://chainff17.github.io/islamercado/. Con un dominio propio, compilar con VITE_BASE=/
+const BASE = process.env.VITE_BASE || '/islamercado/'
+
 export default defineConfig({
   plugins: [react(), securityHeaders()],
-  base: './',
+  base: BASE,
   build: {
     outDir: 'dist',
     sourcemap: false,

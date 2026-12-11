@@ -3,13 +3,11 @@ import { formatPrice } from './format'
 
 /** Dirección pública de la web (funciona igual en GitHub Pages o en un dominio propio) */
 export function siteBase(): string {
-  // La web se compila con rutas relativas (BASE_URL = './'): se toma la carpeta de la página actual
-  const path = location.pathname.replace(/[^/]*$/, '')
-  return `${location.origin}${path}`
+  return `${location.origin}${import.meta.env.BASE_URL}`
 }
 
 export function listingUrl(id: string, ref = 'compartir'): string {
-  return `${siteBase()}#/publicacion/${id}?ref=${ref}`
+  return `${siteBase()}publicacion/${id}?ref=${ref}`
 }
 
 export function shareText(l: Pick<Listing, 'title' | 'price_usd' | 'currency' | 'price_period' | 'province'>): string {

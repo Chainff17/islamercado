@@ -29,7 +29,7 @@ const STEPS: Step[] = [
   { target: 'cart', title: 'Tu carrito', body: 'Junta productos de un vendedor y haz el pedido de una vez. Pagas como acuerden: Transfermóvil, Zelle o efectivo.' },
   { target: 'bell', title: 'Avisos al instante', body: 'Mensajes nuevos, ventas por confirmar, preguntas y anuncios nuevos de tus alertas («Avísame» en cualquier búsqueda).' },
   { target: 'account', title: 'Tu cuenta', body: 'Perfil, compras, ventas, mensajes, favoritos, alertas y tu enlace para invitar vendedores (te regalamos 1 mes).' },
-  { target: 'publish', title: '¿Quieres vender?', body: 'Publica tu anuncio con fotos desde aquí. Para vender necesitas un plan (desde 5 USD al mes).' },
+  { target: 'publish', title: '¿Quieres vender?', body: 'Publica tu anuncio con fotos desde aquí. Los 3 primeros anuncios son gratis; si vendes más, hay planes desde 5 USD al mes.' },
   { title: 'Lleva IslaMercado en tu teléfono', body: '' },
 ]
 
@@ -73,7 +73,7 @@ export default function Tour() {
   // Inicio manual (botón «Repetir la guía»)
   useEffect(() => {
     const onStart = () => {
-      if (window.location.hash.replace(/^#/, '').split('?')[0] !== '/') navigate('/')
+      if (window.location.pathname !== import.meta.env.BASE_URL) navigate('/')
       window.scrollTo({ top: 0 })
       window.setTimeout(() => {
         setI(0)

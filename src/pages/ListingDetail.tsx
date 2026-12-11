@@ -16,6 +16,9 @@ import { useCart } from '../context/CartContext'
 import { PlanBadge, useSellerBadges } from '../components/PlanBadge'
 import { ReportButton, SafetyTips, VerifiedBadge } from '../components/Security'
 import ShareBar from '../components/ShareBar'
+import { useSeller } from '../context/SellerContext'
+import { usePageMeta } from '../lib/seo'
+import { formatPrice } from '../lib/format'
 
 export default function ListingDetail() {
   const { id } = useParams<{ id: string }>()
@@ -29,6 +32,13 @@ export default function ListingDetail() {
   const [seller, setSeller] = useState<Profile | null>(null)
   const [sellerSales, setSellerSales] = useState(0)
   const badges = useSellerBadges([seller?.id])
+  const { cupRate, settings } = useSeller()
+  const rateDate = settings['cup_rate@'] ? new Date(settings['cup_rate@']).toLocaleDateString('es', { day: 'numeric', month: 'short' }) : ''
+  usePageMeta(
+    listing ? `${listing.title} · ${formatPrice(Number(listing.price_usd), listing.currency, listing.price_period)}` : null,
+    listing ? `${listing.title} en ${listing.province}. ${listing.description ?? ''}` : null,
+    listing?.images?.[0] ? storageUrl(listing.images[0], 1200) : null,
+  )
   const [reviews, setReviews] = useState<Review[]>([])
   const [questions, setQuestions] = useState<Question[]>([])
   const [related, setRelated] = useState<Listing[]>([])
@@ -282,6 +292,11 @@ export default function ListingDetail() {
                 : `≈ ${formatMoney(convert(Number(listing.price_usd), cur, 'CUP'), 'CUP')}`}
               {listing.negotiable && <span className="negotiable"><Handshake size={14} /> Negociable</span>}
             </div>
+            {cur !== 'MLC' && (
+              <div className="rate-note" title="Tasa de referencia de IslaMercado; el precio final lo acuerdas con el vendedor">
+                Tasa de referencia: 1 USD = {cupRate} CUP{rateDate ? ` · actualizada el ${rateDate}` : ''}
+              </div>
+            )}
           </div>
 
           <div className="ship-line">

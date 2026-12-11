@@ -1,0 +1,13 @@
+# IslaMercado: Google y demás buscadores pueden leer los anuncios públicos
+User-agent: *
+Allow: /
+Disallow: __BASE__admin
+Disallow: __BASE__perfil
+Disallow: __BASE__mensajes
+Disallow: __BASE__carrito
+Disallow: __BASE__checkout
+Disallow: __BASE__mis-
+Disallow: __BASE__editar/
+Disallow: __BASE__restablecer
+
+Sitemap: __SITE__sitemap.xml

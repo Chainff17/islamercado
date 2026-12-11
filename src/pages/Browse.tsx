@@ -9,6 +9,8 @@ import { PROVINCES, RATES, asCurrency } from '../lib/cuba'
 import { categoryStyle } from '../lib/categoryStyle'
 import { usePrefs } from '../context/PrefsContext'
 import { useAuth } from '../context/AuthContext'
+import { useSeller } from '../context/SellerContext'
+import { usePageMeta } from '../lib/seo'
 import { refreshCounts } from '../lib/alerts'
 
 const SORTS: { key: SortKey; label: string }[] = [
@@ -30,6 +32,7 @@ export default function Browse() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const { province, setProvince } = usePrefs()
+  const { cupRate } = useSeller()
 
   const q = params.get('q') ?? ''
   const cond = params.get('cond') ?? ''
@@ -100,7 +103,7 @@ export default function Browse() {
     if (cubano) query = query.eq('made_in_cuba', true)
     if (envio) query = query.eq('free_shipping', true)
     // El rango se expresa en la moneda elegida (USD por defecto) y se compara con el precio de referencia
-    const rate = RATES[asCurrency(moneda || 'USD')]
+    const rate = asCurrency(moneda || 'USD') === 'CUP' ? cupRate : RATES[asCurrency(moneda || 'USD')]
     if (min) query = query.gte('price_ref', Number(min) / rate)
     if (max) query = query.lte('price_ref', Number(max) / rate)
 
@@ -121,7 +124,7 @@ export default function Browse() {
     }
     // catIds se deriva de slug + categories
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, slug, categories, province, cond, moneda, min, max, ofertas, cubano, envio, sort, page, catReady])
+  }, [q, slug, categories, province, cond, moneda, min, max, ofertas, cubano, envio, sort, page, catReady, cupRate])
 
   function update(patch: Record<string, string | null>) {
     const next = new URLSearchParams(params)
@@ -182,6 +185,7 @@ export default function Browse() {
   if (envio) chips.push({ label: 'Envío gratis', clear: () => update({ envio: null }) })
 
   const title = q ? `Resultados para «${q}»` : catName || (cubano ? 'Hecho en Cuba' : 'Anuncios recientes')
+  usePageMeta(catName ? `${catName} en Cuba` : title, catName ? `Compra y vende ${catName.toLowerCase()} en las 16 provincias de Cuba. Anuncios nuevos cada día en IslaMercado.` : null)
   const style = slug ? categoryStyle(group ? 'tecnologia' : slug) : null
 
   return (

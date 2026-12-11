@@ -135,13 +135,15 @@ export function Terms() {
 
       <h2>6. Planes para vendedores</h2>
       <p>
-        Para publicar se necesita un <Link to="/planes">plan</Link>. El plan se activa cuando un administrador comprueba el
-        comprobante de pago que subes. Cada plan dura el tiempo indicado y no se renueva solo. Si el pago no se puede verificar, el
+        Cualquier cuenta puede publicar gratis con el plan <strong>Vecino</strong> (hasta 3 anuncios activos, sin destacados).
+        Para publicar más se necesita un <Link to="/planes">plan de pago</Link>, que se activa cuando un administrador comprueba el
+        comprobante de pago que subes. Si un plan de pago vence, la cuenta vuelve al plan Vecino: siguen visibles los 3 anuncios
+        subidos más recientemente y el resto se pausa (no se borra nada). Cada plan dura el tiempo indicado y no se renueva solo. Si el pago no se puede verificar, el
         plan no se activa y puedes contactarnos para aclararlo. Si suspendemos una cuenta por incumplir estas normas, no se
         devuelve el tiempo de plan que quedaba.
       </p>
       <p>
-        Con un plan activo puedes «subir» cada anuncio al principio de la lista cada cierto tiempo (según tu plan).{' '}
+        Con un plan de pago puedes «subir» cada anuncio al principio de la lista cada cierto tiempo (según tu plan).{' '}
         <strong>Invita a un vendedor:</strong> si una persona se registra con tu enlace o tu número de usuario y activa su
         primer plan pagado, te regalamos 30 días de plan (una vez por persona invitada). No vale invitarse a uno mismo con otra
         cuenta: si detectamos abusos, anulamos el premio.

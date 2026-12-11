@@ -29,8 +29,7 @@ export function visitSource(): string | null {
   try {
     const saved = sessionStorage.getItem(SRC_KEY)
     if (saved !== null) return saved || null
-    const hashQuery = location.hash.includes('?') ? location.hash.slice(location.hash.indexOf('?')) : ''
-    let src = cleanSource(new URLSearchParams(location.search).get('ref') ?? new URLSearchParams(hashQuery).get('ref'))
+    let src = cleanSource(new URLSearchParams(location.search).get('ref'))
     if (!src && document.referrer) {
       const host = new URL(document.referrer).hostname.replace(/^(www|m|l|lm)\./, '')
       if (host && host !== location.hostname) {
