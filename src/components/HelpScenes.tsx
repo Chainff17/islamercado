@@ -762,15 +762,15 @@ export const publicar: Demo = {
 /* ---------- Planes ---------- */
 export const planes: Demo = {
   id: 'planes',
-  title: 'Activar un plan de vendedor',
-  desc: 'Elige, paga y sube el comprobante.',
+  title: 'Vender más con un plan',
+  desc: 'Tus 3 primeros anuncios son gratis. Para vender más: elige un plan, paga y sube el comprobante.',
   Icon: Store,
   link: { to: '/planes', label: 'Ver planes' },
   steps: [
     { caption: 'En «Planes», elige el que más te conviene.', tap: [50, 31] },
     { caption: 'Paga por Transfermóvil o Zelle con los datos que aparecen, y toca «Subir comprobante».', tap: [50, 34], dur: 3400 },
     { caption: 'Sube la captura del pago y envíala.', tap: [50, 94] },
-    { caption: 'Lo revisamos y tu plan se activa. ¡Ya puedes publicar!', dur: 3600 },
+    { caption: 'Lo revisamos y tu plan se activa: más anuncios, destacados y «Subir».', dur: 3600 },
   ],
   render: (s) =>
     s === 0 ? (
@@ -781,13 +781,13 @@ export const planes: Demo = {
           <div className="dm-plan">
             <b>Emprendedor</b>
             <span>5 USD/mes</span>
-            <small>Hasta 10 anuncios</small>
+            <small>Hasta 5 anuncios</small>
           </div>
           <div className="dm-plan is-hl">
             <i className="dm-ribbon">Popular</i>
             <b>Negocio</b>
             <span>12 USD/mes</span>
-            <small>Hasta 40 anuncios · Destacados</small>
+            <small>Hasta 25 anuncios · Destacados</small>
           </div>
           <div className="dm-plan">
             <b>Tienda</b>
@@ -1143,7 +1143,7 @@ export const invitar: Demo = {
             <Gift size={16} />
             <b>Invita a un vendedor y gana 1 mes gratis</b>
           </div>
-          <div className="dm-input">…/#/registro?invite=6412…</div>
+          <div className="dm-input">…/registro?invite=6412…</div>
           <div className="dm-share">
             <span className="is-wa is-hl">WhatsApp</span>
             <span className="is-tg">Telegram</span>

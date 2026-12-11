@@ -73,12 +73,13 @@ export default function PlanExpiryNotice() {
             <strong>
               Tu plan {planName} vence {days <= 0 ? 'hoy' : days === 1 ? 'mañana' : `en ${days} días`}
             </strong>{' '}
-            ({fmt(sub.expires_at)}). Renuévalo para que {listings > 0 ? `tus ${listings} anuncios sigan` : 'tus anuncios sigan'} visibles.
+            ({fmt(sub.expires_at)}). Renuévalo para que {listings > 3 ? `tus ${listings} anuncios sigan` : 'tus anuncios sigan'} visibles
+            {listings > 3 ? ' (con el plan gratis solo quedan 3)' : ''}.
           </>
         ) : (
           <>
-            <strong>Tu plan {planName} venció el {fmt(sub.expires_at)}.</strong> Tus anuncios ya no se ven. Renuévalo y vuelven a
-            aparecer.
+            <strong>Tu plan {planName} venció el {fmt(sub.expires_at)}.</strong> Ahora tienes el plan gratis: siguen visibles tus 3
+            anuncios más recientes y el resto queda pausado. Renuévalo para volver a publicarlos todos.
           </>
         )}{' '}
         <Link to={`/planes?plan=${encodeURIComponent(sub.plan_id)}`} className="plan-notice-link">

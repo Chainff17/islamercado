@@ -46,6 +46,10 @@ const PAGE_LABEL: Record<string, string> = {
 export function StatsTab({ onError }: { onError: (m: string) => void }) {
   const [days, setDays] = useState(30)
   const [stats, setStats] = useState<Stats | null>(null)
+  const [freeSellers, setFreeSellers] = useState<number | null>(null)
+  useEffect(() => {
+    supabase.rpc('admin_free_sellers').then(({ data }) => setFreeSellers(typeof data === 'number' ? data : null))
+  }, [])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -134,7 +138,8 @@ export function StatsTab({ onError }: { onError: (m: string) => void }) {
           <table className="stats-table">
             <tbody>
               <tr><td>Usuarios registrados</td><td>{t.users}</td></tr>
-              <tr><td>Vendedores con plan activo</td><td>{t.sellers_active}</td></tr>
+              <tr><td>Vendedores con plan de pago</td><td>{t.sellers_active}</td></tr>
+              {freeSellers !== null && <tr><td>Vendedores con plan gratis</td><td>{freeSellers}</td></tr>}
               <tr><td>Anuncios públicos</td><td>{t.listings_active}</td></tr>
               <tr><td>Pedidos abiertos</td><td>{t.orders_open}</td></tr>
               <tr><td>Alertas de búsqueda</td><td>{t.alerts}</td></tr>

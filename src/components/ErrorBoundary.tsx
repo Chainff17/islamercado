@@ -31,8 +31,7 @@ export class ErrorBoundary extends Component<Props, State> {
     } catch {
       /* sin acceso a localStorage */
     }
-    window.location.hash = '#/'
-    window.location.reload()
+    window.location.href = import.meta.env.BASE_URL
   }
 
   render() {

@@ -57,7 +57,7 @@ export function PasswordStrength({ password, context = [] }: { password: string;
   )
 }
 
-/* ───────────────────────── Enlaces de correo (HashRouter) ───────────────────────── */
+/* ───────────────────────── Enlaces de correo ───────────────────────── */
 
 /**
  * Procesa el regreso desde los correos de Supabase. El cliente ya canjeó el token del hash;

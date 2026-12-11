@@ -141,19 +141,21 @@ self.addEventListener('fetch', (event) => {
 // Notificaciones del sistema: al tocarlas, abre/enfoca IslaMercado en la sección correcta
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const target = (event.notification.data && event.notification.data.url) || scopeUrl.href
-  const hash = new URL(target, scopeUrl).hash || '#/'
+  const target = new URL((event.notification.data && event.notification.data.url) || scopeUrl.href, scopeUrl)
+  // Ruta dentro de la app ('/mensajes'); los avisos antiguos traían la ruta tras '#'
+  let to = target.hash.startsWith('#/') ? target.hash.slice(1) : target.pathname.slice(scopeUrl.pathname.length - 1) + target.search
+  if (!to.startsWith('/')) to = '/'
   event.waitUntil(
     (async () => {
       const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       for (const w of wins) {
         if (w.url.startsWith(scopeUrl.href)) {
           await w.focus()
-          w.postMessage({ type: 'im:navigate', to: hash.slice(1) || '/' })
+          w.postMessage({ type: 'im:navigate', to })
           return
         }
       }
-      await self.clients.openWindow(new URL(hash, scopeUrl).href)
+      await self.clients.openWindow(new URL(to.slice(1), scopeUrl).href)
     })(),
   )
 })
@@ -181,7 +183,7 @@ self.addEventListener('push', (event) => {
         renotify: true,
         icon: new URL('icons/icon-192.png', scopeUrl).href,
         badge: new URL('icons/icon-192.png', scopeUrl).href,
-        data: { url: new URL(`#${to}`, scopeUrl).href },
+        data: { url: new URL(to.slice(1), scopeUrl).href },
       })
     })(),
   )

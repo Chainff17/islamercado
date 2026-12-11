@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   BadgeCheck,
+  Gift,
   CalendarClock,
   Check,
   CircleAlert,
@@ -77,7 +78,8 @@ export default function Plans() {
   const [error, setError] = useState('')
   const [okMsg, setOkMsg] = useState('')
 
-  const activePlans = useMemo(() => plans.filter((p) => p.active), [plans])
+  const activePlans = useMemo(() => plans.filter((p) => p.active && Number(p.price_usd) > 0), [plans])
+  const freePlan = useMemo(() => plans.find((p) => p.active && Number(p.price_usd) === 0) ?? null, [plans])
   const chosen = activePlans.find((p) => p.id === selected) ?? null
   const sub = status?.subscription ?? null
   const pending = status?.pending ?? null
@@ -159,8 +161,46 @@ export default function Plans() {
         <h1>
           Vende más con <em>tu plan.</em>
         </h1>
-        <p>Para publicar en IslaMercado necesitas un plan activo. Comprar sigue siendo gratis para todos.</p>
+        <p>
+          {freePlan
+            ? `Empieza gratis con ${freePlan.max_listings ?? 3} anuncios. Cuando vendas más, elige un plan de pago. Comprar siempre es gratis.`
+            : 'Para publicar en IslaMercado necesitas un plan activo. Comprar sigue siendo gratis para todos.'}
+        </p>
       </div>
+
+      {freePlan && (
+        <div className="panel free-plan">
+          <span className="free-plan-icon">
+            <Gift size={22} strokeWidth={1.7} />
+          </span>
+          <div className="free-plan-body">
+            <div className="free-plan-title">
+              <strong>Plan {freePlan.name}</strong> <span className="free-plan-price">Gratis</span>
+            </div>
+            <p className="muted small">{freePlan.tagline}</p>
+            <ul className="free-plan-perks">
+              {planPerks(freePlan).map((perk) => (
+                <li key={perk}>
+                  <Check size={14} strokeWidth={2.4} /> {perk}
+                </li>
+              ))}
+            </ul>
+          </div>
+          {user ? (
+            currentPlan ? (
+              <span className="muted small free-plan-note">Si tu plan de pago vence, pasas a este sin perder nada.</span>
+            ) : (
+              <Link to="/publicar" className="btn btn-olive">
+                {isAdmin ? 'Publicar' : 'Ya lo tienes · Publicar'}
+              </Link>
+            )
+          ) : (
+            <Link to="/registro" className="btn btn-olive">
+              Crear cuenta gratis
+            </Link>
+          )}
+        </div>
+      )}
 
       {okMsg && <Alert kind="success">{okMsg}</Alert>}
 

@@ -26,11 +26,17 @@ export const CURRENCIES: { code: Currency; label: string; symbol: string }[] = [
   { code: 'MLC', label: 'MLC (moneda libre)', symbol: '$' },
 ]
 
-// Tasas de referencia (editables). 1 USD ≈ 360 CUP, 1 USD ≈ 1 MLC.
+// Tasas de referencia. La de CUP la fija el administrador en /admin (app_settings.cup_rate);
+// 360 es solo el valor inicial mientras carga. 1 USD ≈ 1 MLC.
 export const RATES: Record<Currency, number> = {
   USD: 1,
   CUP: 360,
   MLC: 1,
+}
+
+/** Actualiza la tasa CUP de toda la app (la llama SellerContext al cargar la configuración). */
+export function setCupRate(rate: number) {
+  if (Number.isFinite(rate) && rate > 0) RATES.CUP = rate
 }
 
 export function convert(amount: number, from: Currency, to: Currency): number {

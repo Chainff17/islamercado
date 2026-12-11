@@ -26,6 +26,7 @@ import { usePrefs } from '../context/PrefsContext'
 import { categoryStyle, FEATURED_CATEGORIES } from '../lib/categoryStyle'
 import { PlanBadge } from '../components/PlanBadge'
 import { CubanFlag, ProvinceExplorer, TileStrip } from '../components/Cubania'
+import { OnboardingBanner } from '../components/SellerOnboarding'
 
 type HomeSort = 'recientes' | 'mas-vistos' | 'precio-asc' | 'precio-desc'
 
@@ -127,6 +128,8 @@ export default function Home() {
           <MapPin size={12} strokeWidth={2} /> La Habana, Cuba
         </span>
       </section>
+
+      <OnboardingBanner />
 
       <section className="section">
         <div className="section-head">
@@ -269,8 +272,8 @@ export default function Home() {
         <div className="how-grid">
           <div className="how-step">
             <span className="how-icon"><Camera size={22} strokeWidth={1.6} /></span>
-            <h3>Publica con tu plan</h3>
-            <p>Planes desde 5 USD al mes. Saca fotos con tu móvil, pon el precio en CUP, USD o MLC y listo.</p>
+            <h3>Publica gratis</h3>
+            <p>Tus 3 primeros anuncios no cuestan nada. Saca fotos con el móvil, pon el precio en CUP, USD o MLC y listo.</p>
           </div>
           <div className="how-step">
             <span className="how-icon"><MessageCircle size={22} strokeWidth={1.6} /></span>
@@ -294,10 +297,10 @@ export default function Home() {
       <section className="sell-band">
         <div>
           <h2>¿Tienes algo pa’ vender?</h2>
-          <p>Elige tu plan desde 5 USD al mes y llega a compradores de toda la Isla. Comprar siempre es gratis.</p>
+          <p>Publica gratis hasta 3 anuncios. ¿Vendes más? Planes desde 5 USD al mes con destacados y más fotos.</p>
         </div>
-        <Link to="/planes" className="btn btn-primary btn-lg">
-          Ver planes <ArrowRight size={17} />
+        <Link to="/publicar" className="btn btn-primary btn-lg">
+          Publicar gratis <ArrowRight size={17} />
         </Link>
       </section>
     </div>

@@ -42,7 +42,7 @@ export async function enableDeviceNotifications(): Promise<NotificationPermissio
 
 async function systemNotify(title: string, body: string, to: string) {
   if (!notificationsSupported() || Notification.permission !== 'granted') return
-  const url = `${location.pathname}#${to}`
+  const url = `${import.meta.env.BASE_URL}${to.replace(/^\//, '')}`
   const opts: NotificationOptions = {
     body,
     tag: to,
@@ -57,7 +57,7 @@ async function systemNotify(title: string, body: string, to: string) {
     const n = new Notification(title, opts)
     n.onclick = () => {
       window.focus()
-      location.hash = to
+      location.href = url
       n.close()
     }
   } catch {

@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { HashRouter } from 'react-router-dom'
+import { BrowserRouter } from 'react-router-dom'
 import '@fontsource-variable/fraunces/wght.css'
 import '@fontsource-variable/fraunces/wght-italic.css'
 import '@fontsource-variable/dm-sans/wght.css'
@@ -22,12 +22,21 @@ try {
   /* modo privado */
 }
 
-// HashRouter: las rutas profundas funcionan en GitHub Pages (subruta /islamercado/)
-// sin depender de redirecciones 404 del servidor.
+// Rutas limpias (…/islamercado/publicacion/123) para que Google indexe cada anuncio.
+// Cada anuncio tiene su página pregenerada (scripts/postbuild.mjs); el resto de rutas las
+// sirve 404.html, que es una copia de la app.
+const BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+// Enlaces antiguos con # (…/islamercado/#/publicacion/123, compartidos antes del cambio):
+// se convierten a la ruta limpia. Los regresos de los correos (#access_token=…) no se tocan.
+if (/^#\/(?!access_token|error)/.test(window.location.hash)) {
+  window.history.replaceState(null, '', BASENAME + window.location.hash.slice(1))
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <HashRouter>
+      <BrowserRouter basename={BASENAME}>
         <PrefsProvider>
           <AuthProvider>
             <SellerProvider>
@@ -39,7 +48,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             </SellerProvider>
           </AuthProvider>
         </PrefsProvider>
-      </HashRouter>
+      </BrowserRouter>
     </ErrorBoundary>
   </React.StrictMode>,
 )

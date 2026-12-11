@@ -499,7 +499,8 @@ function GrantForm({ plans, onDone, onError }: { plans: Plan[]; onDone: (m: stri
   const [q, setQ] = useState('')
   const [results, setResults] = useState<FoundUser[]>([])
   const [target, setTarget] = useState<FoundUser | null>(null)
-  const [planId, setPlanId] = useState(plans[1]?.id ?? plans[0]?.id ?? '')
+  const paidPlans = plans.filter((p) => Number(p.price_usd) > 0)
+  const [planId, setPlanId] = useState(paidPlans[1]?.id ?? paidPlans[0]?.id ?? '')
   const [months, setMonths] = useState(1)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -577,7 +578,7 @@ function GrantForm({ plans, onDone, onError }: { plans: Plan[]; onDone: (m: stri
             <label className="field">
               <span>Plan</span>
               <select value={planId} onChange={(e) => setPlanId(e.target.value)}>
-                {plans.map((p) => (
+                {paidPlans.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name} · {p.price_usd} USD/mes
                   </option>
@@ -691,6 +692,11 @@ function ConfigPanel({ plans, onSaved, onError }: { plans: Plan[]; onSaved: (m: 
           <label className="field">
             <span>Tasa: 1 USD = ? CUP</span>
             <input type="number" min="1" value={rate} onChange={(e) => setRate(e.target.value)} />
+            <small className="muted">
+              {settings['cup_rate@'] ? `Última actualización: ${new Date(settings['cup_rate@']).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })}. ` : ''}
+              Se usa en toda la web (precios aproximados, filtros y pagos en CUP). Consulta la tasa del día en{' '}
+              <a href="https://eltoque.com/tasas-de-cambio-de-moneda-en-cuba-hoy" target="_blank" rel="noreferrer">elTOQUE</a>.
+            </small>
           </label>
           <label className="field">
             <span>Tu WhatsApp (opcional)</span>
@@ -711,14 +717,22 @@ function ConfigPanel({ plans, onSaved, onError }: { plans: Plan[]; onSaved: (m: 
             .map((p) => (
               <div key={p.id} className="plan-editor-row">
                 <div className="plan-editor-name">
-                  <strong>{p.name}</strong>
+                  <strong>{p.name}{plans.find((x) => x.id === p.id)?.price_usd === 0 ? ' (gratis)' : ''}</strong>
                   <label className="check small">
                     <input type="checkbox" checked={p.active} onChange={(e) => edit(p.id, { active: e.target.checked })} /> Disponible
                   </label>
                 </div>
                 <label className="field">
                   <span>USD/mes</span>
-                  <input type="number" min="0" step="0.5" value={p.price_usd} onChange={(e) => edit(p.id, { price_usd: Number(e.target.value) })} />
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    value={p.price_usd}
+                    disabled={plans.find((x) => x.id === p.id)?.price_usd === 0}
+                    title={plans.find((x) => x.id === p.id)?.price_usd === 0 ? 'El plan gratis no tiene precio' : undefined}
+                    onChange={(e) => edit(p.id, { price_usd: Number(e.target.value) })}
+                  />
                 </label>
                 <label className="field">
                   <span>Anuncios</span>

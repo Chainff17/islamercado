@@ -17,7 +17,7 @@ export default function InviteCard({ userNumber }: { userNumber?: string | null 
   }, [])
 
   if (!userNumber) return null
-  const link = `${siteBase()}#/registro?invite=${userNumber}&ref=invitacion`
+  const link = `${siteBase()}registro?invite=${userNumber}&ref=invitacion`
   const msg = `Vende en IslaMercado, el mercado de Cuba en internet. Crea tu cuenta con mi enlace: ${link}`
 
   async function copy() {

@@ -70,7 +70,7 @@ interface Counts {
 export default function Header() {
   const { user, profile, signOut } = useAuth()
   const { count: cartCount } = useCart()
-  const { status: sellerStatus, plan, isAdmin, adminRole, refresh: refreshSeller } = useSeller()
+  const { status: sellerStatus, plan, freePlan, isAdmin, adminRole, refresh: refreshSeller } = useSeller()
   const { province, setProvince, ahorro, toggleAhorro } = usePrefs()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -239,7 +239,7 @@ export default function Header() {
                     )}
                     <Link to="/planes" className="menu-item">
                       <Sparkles size={16} /> Mi plan
-                      <span className={`menu-plan ${plan ? 'is-on' : ''}`}>{plan ? plan.name : sellerStatus?.pending ? 'En revisión' : 'Sin plan'}</span>
+                      <span className={`menu-plan ${plan ? 'is-on' : ''}`}>{plan ? plan.name : sellerStatus?.pending ? 'En revisión' : freePlan ? 'Gratis' : 'Sin plan'}</span>
                     </Link>
                     <Link to="/perfil" className="menu-item"><User size={16} /> Mi perfil</Link>
                     <Link to="/mis-publicaciones" className="menu-item"><Package size={16} /> Mis anuncios</Link>
