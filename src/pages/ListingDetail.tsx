@@ -3,7 +3,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { LISTING_SELECT, type Category, type Listing, type Profile, type Question, type Review } from '../lib/types'
 import { storageUrl } from '../lib/images'
-import { timeAgo, discountPct, conditionLabel, formatDate } from '../lib/format'
+import { timeAgo, discountPct, conditionLabel, formatDate, formatPrice } from '../lib/format'
 import { asCurrency, convert, formatMoney, whatsappLink } from '../lib/cuba'
 import Price from '../components/Price'
 import { useFavorites } from '../context/FavoritesContext'
@@ -19,7 +19,6 @@ import ShareBar from '../components/ShareBar'
 import { useSeller } from '../context/SellerContext'
 import { usePageMeta } from '../lib/seo'
 import { fieldsFor, formatAttr, slugForCategory } from '../lib/attributes'
-import { formatPrice } from '../lib/format'
 
 export default function ListingDetail() {
   const { id } = useParams<{ id: string }>()
@@ -46,6 +45,8 @@ export default function ListingDetail() {
   const [activeImage, setActiveImage] = useState(0)
   const [qty, setQty] = useState(1)
   const [body, setBody] = useState('')
+  const [offerOpen, setOfferOpen] = useState(false)
+  const [offer, setOffer] = useState('')
   const [question, setQuestion] = useState('')
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
@@ -155,6 +156,31 @@ export default function ListingDetail() {
     })
     setBusy(false)
     if (err) return setError(err.message)
+    setBody('')
+    navigate(`/mensajes/${listing.id}`)
+  }
+
+  async function sendOffer(e: FormEvent) {
+    e.preventDefault()
+    if (!requireLogin() || !listing) return
+    const v = Number(offer)
+    if (!Number.isFinite(v) || v <= 0) return setError('Escribe un precio válido para tu oferta.')
+    setBusy(true)
+    setError('')
+    const { error: err } = await supabase.from('messages').insert({
+      listing_id: listing.id,
+      sender_id: user!.id,
+      receiver_id: listing.seller_id,
+      body: 'Oferta',
+      kind: 'offer',
+      offer_amount: Math.round(v * 100) / 100,
+      offer_currency: listing.currency ?? 'USD',
+    })
+    if (!err && body.trim())
+      await supabase.from('messages').insert({ listing_id: listing.id, sender_id: user!.id, receiver_id: listing.seller_id, body: body.trim() })
+    setBusy(false)
+    if (err) return setError(err.message)
+    setOffer('')
     setBody('')
     navigate(`/mensajes/${listing.id}`)
   }
@@ -480,10 +506,32 @@ export default function ListingDetail() {
             <div className="panel">
               <h3 className="panel-title">Mensaje al vendedor</h3>
               {user ? (
-                <form className="msg-form" onSubmit={sendMessage}>
-                  <textarea rows={3} maxLength={2000} placeholder="Hola, ¿todavía está disponible?" value={body} onChange={(e) => setBody(e.target.value)} required />
-                  <button type="submit" className="btn btn-primary" disabled={busy}>Enviar mensaje</button>
-                </form>
+                <>
+                  <form className="msg-form" onSubmit={sendMessage}>
+                    <textarea rows={3} maxLength={2000} placeholder="Hola, ¿todavía está disponible?" value={body} onChange={(e) => setBody(e.target.value)} required={!offerOpen} />
+                    <button type="submit" className="btn btn-primary" disabled={busy}>Enviar mensaje</button>
+                  </form>
+                  {!offerOpen ? (
+                    <button type="button" className="btn btn-light btn-block offer-open-btn" onClick={() => requireLogin() && setOfferOpen(true)}>
+                      <Handshake size={16} /> Hacer una oferta
+                    </button>
+                  ) : (
+                    <form className="offer-inline" onSubmit={sendOffer}>
+                      <label htmlFor="offer-amount">¿Cuánto ofreces? <span className="muted small">(publicado en {formatPrice(listing.price_usd, listing.currency ?? 'USD')})</span></label>
+                      <div className="offer-inline-row">
+                        <input id="offer-amount" type="number" min="1" step="any" inputMode="decimal" autoFocus placeholder={listing.currency ?? 'USD'} value={offer} onChange={(e) => setOffer(e.target.value)} required />
+                        <button type="submit" className="btn btn-primary" disabled={busy}>Ofrecer</button>
+                      </div>
+                      <div className="offer-quick">
+                        {[5, 10, 15].map((p) => (
+                          <button key={p} type="button" className="chip" onClick={() => setOffer(String(Math.round(listing.price_usd * (1 - p / 100))))}>−{p}%</button>
+                        ))}
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOfferOpen(false)}>Cancelar</button>
+                      </div>
+                      <p className="muted small">El vendedor puede aceptar, rechazar o contraofertar. El mensaje de arriba se envía junto con la oferta.</p>
+                    </form>
+                  )}
+                </>
               ) : (
                 <Link to="/entrar" className="btn btn-primary btn-block">Entra para escribir</Link>
               )}
