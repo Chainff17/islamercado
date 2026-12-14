@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import SearchBox from './SearchBox'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   LifeBuoy,
   Bell,
   BellRing,
   ChevronDown,
-  CornerDownLeft,
   Heart,
   LayoutGrid,
   LogOut,
@@ -15,7 +15,6 @@ import {
   Package,
   Plus,
   Receipt,
-  Search,
   ShoppingBag,
   Store,
   TreePalm,
@@ -73,8 +72,6 @@ export default function Header() {
   const { status: sellerStatus, plan, freePlan, isAdmin, adminRole, refresh: refreshSeller } = useSeller()
   const { province, setProvince, ahorro, toggleAhorro } = usePrefs()
   const navigate = useNavigate()
-  const [params] = useSearchParams()
-  const [q, setQ] = useState(params.get('q') ?? '')
   const [categories, setCategories] = useState<Category[]>([])
   const [counts, setCounts] = useState<Counts>({ messages: 0, sales: 0, questions: 0, alerts: 0 })
 
@@ -129,12 +126,6 @@ export default function Header() {
     }
   }, [user, refreshSeller])
 
-  function onSearch(e: FormEvent) {
-    e.preventDefault()
-    const term = q.trim()
-    navigate(term ? `/buscar?q=${encodeURIComponent(term)}` : '/buscar')
-  }
-
   const pendingReviews = isAdmin ? sellerStatus?.pending_reviews ?? 0 : 0
   const openReports = isAdmin ? sellerStatus?.open_reports ?? 0 : 0
   const reviewQueue = isAdmin ? sellerStatus?.moderation_queue ?? 0 : 0
@@ -159,19 +150,7 @@ export default function Header() {
             </span>
           </Link>
 
-          <form className="hdr-search" onSubmit={onSearch} role="search" data-tour="search">
-            <Search size={18} className="hdr-search-icon" />
-            <input
-              type="search"
-              placeholder="Busca productos, motorina, celular, casa…"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              aria-label="Buscar anuncios"
-            />
-            <button type="submit" className="hdr-search-kbd" aria-label="Buscar">
-              <CornerDownLeft size={13} />
-            </button>
-          </form>
+          <SearchBox />
 
           <div className="hdr-actions">
             <button

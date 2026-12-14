@@ -7,7 +7,7 @@ import { timeAgo, discountPct, conditionLabel, formatDate } from '../lib/format'
 import { asCurrency, convert, formatMoney, whatsappLink } from '../lib/cuba'
 import Price from '../components/Price'
 import { useFavorites } from '../context/FavoritesContext'
-import { Eye, Heart, Leaf, MapPin, MessageCircle, Phone, ShieldCheck, ShoppingBag, Sparkles, Tag, Truck, Handshake, Clock, ChevronRight } from 'lucide-react'
+import { Eye, Heart, Leaf, MapPin, MessageCircle, Phone, ShieldCheck, ShoppingBag, Sparkles, Tag, Truck, Handshake, Clock, ChevronRight, Repeat } from 'lucide-react'
 import { Stars, ReviewItem } from '../components/Stars'
 import ListingCard from '../components/ListingCard'
 import { LoadingBlock, EmptyState, Alert } from '../components/Pagination'
@@ -18,6 +18,7 @@ import { ReportButton, SafetyTips, VerifiedBadge } from '../components/Security'
 import ShareBar from '../components/ShareBar'
 import { useSeller } from '../context/SellerContext'
 import { usePageMeta } from '../lib/seo'
+import { fieldsFor, formatAttr, slugForCategory } from '../lib/attributes'
 import { formatPrice } from '../lib/format'
 
 export default function ListingDetail() {
@@ -195,6 +196,9 @@ export default function ListingDetail() {
     )
 
   const images = listing.images ?? []
+  const specs = fieldsFor(slugForCategory(listing.category_id))
+    .map((f) => [f.label, formatAttr(f, listing.attributes?.[f.key])] as const)
+    .filter(([, v]) => v)
   const isOwner = user?.id === listing.seller_id
   const available = listing.status === 'active' && listing.stock > 0
   const pct = discountPct(Number(listing.price_usd), listing.original_price)
@@ -270,6 +274,7 @@ export default function ListingDetail() {
             {isRental && <span className="tag tag-static"><Tag size={12} /> Alquiler</span>}
             {listing.featured && <span className="tag tag-static"><Sparkles size={12} /> Destacado</span>}
             {listing.made_in_cuba && <span className="tag tag-static"><Leaf size={12} /> Hecho en Cuba</span>}
+            {listing.permuta && <span className="tag tag-static tag-permuta"><Repeat size={12} /> Acepta permuta</span>}
             <span className="tag tag-static tag-plain">{conditionLabel(listing.condition)}</span>
           </div>
           <h1 className="detail-title">{listing.title}</h1>
@@ -358,6 +363,20 @@ export default function ListingDetail() {
 
       <div className="detail-grid">
         <div className="detail-left">
+          {specs.length > 0 && (
+            <section className="panel">
+              <h2 className="panel-title">Características</h2>
+              <dl className="spec-list">
+                {specs.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
           <section className="panel">
             <h2 className="panel-title">Descripción</h2>
             <p className="detail-desc">{listing.description || 'El vendedor no añadió descripción.'}</p>

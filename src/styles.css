@@ -8168,3 +8168,220 @@ html.tour-open {
   font-family: var(--sans);
   color: var(--ink);
 }
+
+/* Datos de categoría en la tarjeta y permuta */
+.lcard-specs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -2px 0 6px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.permuta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--olive-soft);
+  color: var(--olive-dark);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+/* Características por categoría en el formulario */
+.attr-fields {
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  padding: 14px 16px 6px;
+  margin: 4px 0 16px;
+  background: var(--bg);
+}
+.attr-fields legend {
+  padding: 0 6px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.attr-fields > p {
+  margin: 0 0 10px;
+}
+.attr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0 14px;
+}
+.attr-bools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 2px 0 10px;
+}
+.check-card.is-suggested {
+  border-color: var(--olive);
+}
+
+.spec-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px 18px;
+  margin: 0;
+}
+.spec-list > div {
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 8px;
+}
+.spec-list dt {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.spec-list dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.tag-permuta {
+  background: var(--olive-soft) !important;
+  color: var(--olive-dark) !important;
+}
+
+/* Filtros por características y ayuda de búsqueda */
+.attr-filters .attr-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 8px;
+  font-weight: 400;
+}
+.attr-filters .attr-filter > span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.search-help {
+  margin: -6px auto 0;
+  max-width: 520px;
+  text-align: center;
+}
+.search-help p {
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+.search-popular {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Sugerencias del buscador */
+.hdr-search {
+  position: relative;
+}
+.suggest {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: -1px;
+  right: -1px;
+  min-width: 300px;
+  max-height: min(70vh, 460px);
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 14px 40px rgba(41, 38, 31, 0.16);
+  padding: 6px;
+  z-index: 60;
+}
+.suggest-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.suggest-head button {
+  border: 0;
+  background: none;
+  color: var(--terra);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.suggest-item > svg {
+  color: var(--muted);
+  flex: none;
+}
+.suggest-item.is-active {
+  background: var(--terra-soft);
+}
+.suggest-item.is-fix strong {
+  color: var(--terra);
+}
+.suggest-item img,
+.suggest-noimg {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex: none;
+  background: var(--surface-2);
+}
+.suggest-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.suggest-price {
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.suggest-x {
+  color: var(--muted);
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 4px;
+}
+.suggest-x:hover {
+  background: var(--line);
+}
+
+.search-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.search-stats ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  font-size: 13.5px;
+}
+.search-stats li {
+  margin-bottom: 3px;
+}

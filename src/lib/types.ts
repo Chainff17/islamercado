@@ -49,6 +49,10 @@ export interface Listing {
   /** Moderación previa: 'pending' (en revisión), 'approved' (publicado) o 'rejected' */
   moderation_status?: 'pending' | 'approved' | 'rejected'
   moderation_note?: string | null
+  /** Datos propios de la categoría (marca, año, cuartos…). Ver lib/attributes.ts */
+  attributes?: Record<string, string | number | boolean>
+  /** El vendedor acepta permuta */
+  permuta?: boolean
 }
 
 export interface Review {
@@ -147,7 +151,7 @@ export interface SellerSummary {
 }
 
 export const LISTING_SELECT =
-  'id, seller_id, category_id, title, description, price_usd, currency, negotiable, condition, province, city, images, phone, status, views, stock, original_price, free_shipping, featured, made_in_cuba, price_period, created_at, updated_at, bumped_at, blocked_at, blocked_reason, moderation_status, moderation_note'
+  'id, seller_id, category_id, title, description, price_usd, currency, negotiable, condition, province, city, images, phone, status, views, stock, original_price, free_shipping, featured, made_in_cuba, price_period, created_at, updated_at, bumped_at, blocked_at, blocked_reason, moderation_status, moderation_note, attributes, permuta'
 
 export interface SearchAlert {
   id: string
