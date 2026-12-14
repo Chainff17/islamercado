@@ -8452,3 +8452,36 @@ html.tour-open {
 }
 .spin { animation: spin 0.9s linear infinite; }
 .offer-card.is-rejected .offer-amount small, .offer-card.is-withdrawn .offer-amount small, .offer-card.is-countered .offer-amount small { display: none; }
+
+/* ── Precio sugerido y detector de riesgo ─────────────────────────── */
+.price-hint { margin: -4px 0 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); display: grid; gap: 8px; }
+.price-hint-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.price-hint-main > svg { color: var(--olive); flex: none; }
+.price-hint-main > div { display: grid; gap: 2px; flex: 1 1 220px; }
+.price-hint-main strong { font-size: 14.5px; }
+.price-hint-warn { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 13.5px; color: var(--danger); line-height: 1.45; }
+.price-hint-warn svg { flex: none; margin-top: 2px; }
+.price-hint-warn.is-soft { color: var(--ink-2); }
+.price-hint-warn.is-dup { color: var(--terra-dark); }
+.price-hint-warn a { font-weight: 700; }
+.price-ctx { display: flex; align-items: flex-start; gap: 7px; margin-top: 10px; font-size: 13px; padding: 7px 11px; border-radius: 10px; line-height: 1.45; }
+.price-ctx svg { flex: none; margin-top: 2px; }
+.price-ctx.is-good { background: var(--olive-soft); color: var(--olive-dark); }
+.price-ctx.is-ok { background: var(--surface-2); color: var(--ink-2); }
+.price-ctx.is-high { background: #fbf1df; color: #8a5a12; }
+.price-ctx.is-danger { background: #fbe7e4; color: var(--danger); border: 1px solid #f0c8c2; }
+.risk-box { margin: 10px 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 13.5px; }
+.risk-box.is-alto { border-color: #eab3ab; background: #fdf0ee; }
+.risk-box.is-medio { border-color: #ecd3a5; background: #fdf6e8; }
+.risk-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.risk-box.is-alto .risk-head { color: var(--danger); }
+.risk-box.is-medio .risk-head { color: #8a5a12; }
+.risk-score { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.risk-box ul { margin: 0; padding-left: 20px; display: grid; gap: 3px; }
+.risk-list { display: grid; gap: 12px; }
+.risk-list > p { margin: 0; }
+.risk-card { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
+.risk-card > img, .risk-noimg { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; background: var(--surface-2); }
+@media (max-width: 600px) { .risk-card { grid-template-columns: 1fr; } .risk-card > img, .risk-noimg { display: none; } }
+.mod-list.review-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); }
+@media (max-width: 600px) { .review-card { grid-template-columns: 1fr; } }

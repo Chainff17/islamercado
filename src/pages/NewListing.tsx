@@ -11,6 +11,7 @@ import AttributeFields from '../components/AttributeFields'
 import { cleanAttributes, fieldsFor, PERMUTA_CATEGORIES, type AttrValue } from '../lib/attributes'
 import { useSeller } from '../context/SellerContext'
 import { planPerks } from '../lib/plans'
+import { PriceHint, usePriceSuggestion } from '../components/PriceHint'
 
 const EMPTY = {
   title: '',
@@ -132,6 +133,13 @@ export default function NewListing() {
 
   const catSlug = categories.find((c) => String(c.id) === form.category_id)?.slug
   const catFields = fieldsFor(catSlug)
+  const priceHint = usePriceSuggestion({
+    category: form.category_id ? Number(form.category_id) : null,
+    title: form.title,
+    currency: form.currency,
+    period: form.price_period,
+    exclude: editId ?? null,
+  })
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -314,6 +322,7 @@ export default function NewListing() {
             <input type="number" min="0" step="0.01" value={form.original_price} onChange={(e) => update('original_price', e.target.value)} placeholder="Opcional" />
           </label>
         </div>
+        <PriceHint s={priceHint} price={Number(form.price_usd) || 0} editing={!!editId} onUse={(v) => update('price_usd', String(v))} />
 
         <div className="form-row">
           <label className="field">
