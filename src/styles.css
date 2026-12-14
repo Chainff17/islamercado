@@ -2479,9 +2479,17 @@ h3 {
 .conv-list {
   overflow-y: auto;
 }
-.conv-list-hidden,
-.conv-thread-hidden {
-  display: none;
+.thread-head { display: flex; align-items: flex-start; gap: 10px; }
+.thread-back { display: none; border: 0; background: none; padding: 4px; margin: -2px 0 0 -6px; color: var(--ink); cursor: pointer; border-radius: 8px; }
+.thread-back:hover { background: var(--surface-2); }
+.conv-thread-hidden { display: flex; }
+@media (max-width: 880px) {
+  .conv-list-hidden,
+  .conv-thread-hidden {
+    display: none;
+  }
+  .thread-back { display: inline-flex; }
+  .conv-thread { height: calc(100vh - 170px); min-height: 420px; }
 }
 .conv-item {
   width: 100%;
@@ -8385,3 +8393,62 @@ html.tour-open {
 .search-stats li {
   margin-bottom: 3px;
 }
+
+/* ── Chat: fotos, ofertas, respuestas rápidas, visto ─────────────── */
+.msg-photo { padding: 5px 5px 8px; }
+.msg-photo .msg-body, .msg-photo .msg-time { padding: 0 8px; }
+.msg-img { display: block; border-radius: 10px; overflow: hidden; max-width: 260px; background: var(--surface-2); }
+.msg-img img { display: block; width: 100%; max-height: 320px; object-fit: cover; }
+.msg-img.is-loading { width: 200px; height: 150px; display: grid; place-items: center; color: var(--muted); }
+.msg-seen { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; font-weight: 600; }
+.msg-seen.is-sent { opacity: 0.7; }
+.msg-system {
+  align-self: center; max-width: 86%; text-align: center; font-size: 13px; color: var(--olive-dark);
+  background: var(--olive-soft); border: 1px solid #d5dec8; padding: 7px 14px; border-radius: 999px;
+}
+.msg-offer-row { align-self: flex-start; max-width: 84%; }
+.msg-offer-row.is-mine { align-self: flex-end; text-align: right; }
+.msg-offer-row .msg-time { color: var(--muted); padding: 0 4px; }
+.offer-card {
+  text-align: left; background: #fff; border: 1.5px solid var(--terra); border-radius: 14px;
+  padding: 12px 14px; min-width: 230px; box-shadow: var(--shadow-sm);
+}
+.offer-card.is-mine { background: var(--terra-soft); }
+.offer-card.is-accepted { border-color: var(--ok); }
+.offer-card.is-rejected, .offer-card.is-withdrawn, .offer-card.is-countered { border-color: var(--line-strong); }
+.offer-card.is-rejected .offer-amount, .offer-card.is-withdrawn .offer-amount, .offer-card.is-countered .offer-amount { text-decoration: line-through; color: var(--muted); }
+.offer-top { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--terra-dark); text-transform: uppercase; letter-spacing: 0.03em; }
+.offer-amount { font-family: var(--serif); font-size: 26px; font-weight: 700; color: var(--ink); margin: 4px 0 2px; }
+.offer-amount small { font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 8px; }
+.offer-status { font-size: 12.5px; color: var(--muted); }
+.offer-card.is-accepted .offer-status { color: var(--ok); font-weight: 700; }
+.offer-card.is-pending .offer-status::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--star); margin-right: 6px; vertical-align: 1px; }
+.offer-actions, .offer-counter { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.offer-counter input { flex: 1 1 120px; min-width: 0; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font: inherit; }
+.offer-err { color: var(--danger); font-size: 12.5px; margin-top: 6px; }
+.quick-replies { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 0; background: #fff; border-top: 1px solid var(--line); scrollbar-width: none; }
+.quick-replies .chip { white-space: nowrap; flex: none; cursor: pointer; }
+.quick-replies + .msg-send, .offer-compose + .msg-send { border-top: 0; }
+.offer-compose {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; background: var(--terra-soft);
+  border-top: 1px solid var(--line); color: var(--terra-dark); font-weight: 600; font-size: 14px;
+}
+.offer-compose input { width: 130px; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font: inherit; }
+.offer-compose .btn-ghost { margin-left: auto; }
+.msg-send .msg-tool { padding: 0 11px; flex: none; }
+.msg-send .msg-tool.is-on { background: var(--terra-soft); color: var(--terra-dark); }
+.msg-send input[type='text'] { flex: 1; min-width: 0; }
+.offer-open-btn { margin-top: 10px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; }
+.offer-inline { margin-top: 12px; padding: 12px; border: 1px dashed var(--terra); border-radius: var(--radius); background: var(--terra-soft); }
+.offer-inline label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 14px; }
+.offer-inline-row { display: flex; gap: 8px; }
+.offer-inline-row input { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font: inherit; background: #fff; }
+.offer-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.offer-quick .chip { cursor: pointer; }
+.offer-inline p { margin: 8px 0 0; }
+@media (max-width: 600px) {
+  .msg-img { max-width: 210px; }
+  .offer-card { min-width: 0; }
+}
+.spin { animation: spin 0.9s linear infinite; }
+.offer-card.is-rejected .offer-amount small, .offer-card.is-withdrawn .offer-amount small, .offer-card.is-countered .offer-amount small { display: none; }

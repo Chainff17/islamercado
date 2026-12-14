@@ -73,6 +73,13 @@ export interface Message {
   body: string
   read_at: string | null
   created_at: string
+  /** text | image (foto en el bucket privado chat-images) | offer (oferta de precio) | system */
+  kind?: 'text' | 'image' | 'offer' | 'system'
+  image?: string | null
+  offer_amount?: number | null
+  offer_currency?: string | null
+  offer_status?: 'pending' | 'accepted' | 'rejected' | 'countered' | 'withdrawn' | null
+  offer_parent?: string | null
 }
 
 export interface Favorite {
