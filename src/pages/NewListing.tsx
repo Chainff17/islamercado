@@ -6,7 +6,9 @@ import { uploadImage, storageUrl } from '../lib/images'
 import { LoadingBlock, EmptyState, Alert } from '../components/Pagination'
 import { useAuth } from '../context/AuthContext'
 import { CURRENCIES, PERIODS, PROVINCES } from '../lib/cuba'
-import { ImagePlus, Leaf, Tag, Truck, Handshake, X, Sparkles, Hourglass, Lock } from 'lucide-react'
+import { ImagePlus, Leaf, Tag, Truck, Handshake, X, Sparkles, Hourglass, Lock, Repeat } from 'lucide-react'
+import AttributeFields from '../components/AttributeFields'
+import { cleanAttributes, fieldsFor, PERMUTA_CATEGORIES, type AttrValue } from '../lib/attributes'
 import { useSeller } from '../context/SellerContext'
 import { planPerks } from '../lib/plans'
 
@@ -24,6 +26,7 @@ const EMPTY = {
   negotiable: false,
   free_shipping: false,
   made_in_cuba: false,
+  permuta: false,
   price_period: '',
   description: '',
 }
@@ -47,6 +50,7 @@ export default function NewListing() {
   const [saving, setSaving] = useState(false)
   const [loadingEdit, setLoadingEdit] = useState(!!editId)
   const [form, setForm] = useState(EMPTY)
+  const [attrs, setAttrs] = useState<Record<string, AttrValue>>({})
 
   useEffect(() => {
     supabase.from('categories').select('id, slug, name, icon').order('id').then(({ data }) => setCategories(data ?? []))
@@ -59,6 +63,7 @@ export default function NewListing() {
   useEffect(() => {
     if (!editId) {
       setForm(EMPTY)
+      setAttrs({})
       setImages([])
       setLoadingEdit(false)
       return
@@ -86,10 +91,12 @@ export default function NewListing() {
             negotiable: l.negotiable,
             free_shipping: l.free_shipping,
             made_in_cuba: l.made_in_cuba ?? false,
+            permuta: l.permuta ?? false,
             price_period: l.price_period ?? '',
             description: l.description ?? '',
           })
           setImages(l.images ?? [])
+          setAttrs(l.attributes ?? {})
         }
         setLoadingEdit(false)
       })
@@ -123,6 +130,9 @@ export default function NewListing() {
     if (fileRef.current) fileRef.current.value = ''
   }
 
+  const catSlug = categories.find((c) => String(c.id) === form.category_id)?.slug
+  const catFields = fieldsFor(catSlug)
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     if (!user) return
@@ -149,6 +159,8 @@ export default function NewListing() {
       negotiable: form.negotiable,
       free_shipping: form.free_shipping,
       made_in_cuba: form.made_in_cuba,
+      permuta: form.permuta,
+      attributes: cleanAttributes(catSlug, attrs),
       price_period: form.price_period || null,
       condition: form.condition,
       province: form.province,
@@ -284,6 +296,8 @@ export default function NewListing() {
           </label>
         </div>
 
+        <AttributeFields fields={catFields} values={attrs} onChange={(k, v) => setAttrs((a) => ({ ...a, [k]: v }))} />
+
         <div className="form-row form-row-3">
           <label className="field">
             <span>Precio *</span>
@@ -354,6 +368,11 @@ export default function NewListing() {
             <input type="checkbox" checked={form.made_in_cuba} onChange={(e) => update('made_in_cuba', e.target.checked)} />
             <Leaf size={18} strokeWidth={1.6} />
             <span>Hecho en Cuba</span>
+          </label>
+          <label className={`check-card ${catSlug && PERMUTA_CATEGORIES.includes(catSlug) ? 'is-suggested' : ''}`}>
+            <input type="checkbox" checked={form.permuta} onChange={(e) => update('permuta', e.target.checked)} />
+            <Repeat size={18} strokeWidth={1.6} />
+            <span>Acepto permuta</span>
           </label>
         </div>
 

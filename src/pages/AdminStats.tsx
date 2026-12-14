@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BarChart3, Check, Copy, Link2, Send } from 'lucide-react'
+import { BarChart3, Check, Copy, Link2, Search, Send } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { copyText, siteBase } from '../lib/share'
 import { LoadingBlock } from '../components/Pagination'
@@ -162,6 +162,7 @@ export function StatsTab({ onError }: { onError: (m: string) => void }) {
           <RefLink key={ref} label={label} url={`${siteBase()}?ref=${ref}`} />
         ))}
       </div>
+      <SearchStatsCard days={days} />
       <TelegramCard />
       <p className="muted small">Las visitas se cuentan de forma anónima (sin cookies de terceros); una misma persona cuenta una vez por día.</p>
     </div>
@@ -222,6 +223,56 @@ function TelegramCard() {
         <Send size={14} /> Probar conexión
       </button>
       {state.msg && <p className={`small ${state.ok === false ? 'text-danger' : state.ok ? 'text-success' : 'muted'}`}>{state.msg}</p>}
+    </div>
+  )
+}
+
+/** Lo que la gente busca (y lo que busca y no encuentra: ideas de qué anuncios faltan) */
+interface SearchStats {
+  top: { q: string; n: number; results: number }[]
+  empty: { q: string; n: number }[]
+  total: number
+}
+function SearchStatsCard({ days }: { days: number }) {
+  const [data, setData] = useState<SearchStats | null>(null)
+  useEffect(() => {
+    supabase.rpc('admin_search_stats', { p_days: days }).then(({ data: d }) => setData((d as SearchStats | null) ?? null))
+  }, [days])
+  if (!data) return null
+  return (
+    <div className="card">
+      <h4 className="card-h"><Search size={16} /> Búsquedas ({data.total})</h4>
+      {data.total === 0 ? (
+        <p className="muted small">Todavía no hay búsquedas registradas en este periodo.</p>
+      ) : (
+        <div className="search-stats">
+          <div>
+            <strong className="small">Lo más buscado</strong>
+            <ol>
+              {data.top.map((r) => (
+                <li key={r.q}>
+                  <span>{r.q}</span> <span className="muted">{r.n}×{r.results === 0 ? ' · sin resultados' : ''}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div>
+            <strong className="small">Buscan y no encuentran</strong>
+            {data.empty.length === 0 ? (
+              <p className="muted small">Nada por ahora.</p>
+            ) : (
+              <ol>
+                {data.empty.map((r) => (
+                  <li key={r.q}>
+                    <span>{r.q}</span> <span className="muted">{r.n}×</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <p className="muted small">Pista: consigue vendedores de esto, o añade un sinónimo si ya existe con otro nombre.</p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

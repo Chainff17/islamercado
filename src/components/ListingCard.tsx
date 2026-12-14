@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { Heart, Leaf, MapPin, Sparkles, Tag, Percent, ImageOff } from 'lucide-react'
+import { Heart, Leaf, MapPin, Sparkles, Tag, Percent, ImageOff, Repeat } from 'lucide-react'
+import { cardSummary, slugForCategory } from '../lib/attributes'
 import type { Listing } from '../lib/types'
 import { storageUrl } from '../lib/images'
 import { timeAgo, discountPct } from '../lib/format'
@@ -26,6 +27,7 @@ export default function ListingCard({ listing }: Props) {
   const cover = listing.images?.[0] ? storageUrl(listing.images[0], 600) : ''
   const tag = cardTag(listing)
   const isFav = fav.isFavorite(listing.id)
+  const specs = cardSummary(slugForCategory(listing.category_id), listing.attributes)
   const place = listing.city && listing.city !== listing.province ? `${listing.city}, ${listing.province}` : listing.province
 
   async function onHeart() {
@@ -54,6 +56,16 @@ export default function ListingCard({ listing }: Props) {
         <div className="lcard-body">
           <Price value={listing.price_usd} currency={listing.currency} period={listing.price_period} size="lg" />
           <h3 className="lcard-title">{listing.title}</h3>
+          {(specs || listing.permuta) && (
+            <div className="lcard-specs">
+              {specs && <span>{specs}</span>}
+              {listing.permuta && (
+                <span className="permuta-pill">
+                  <Repeat size={11} strokeWidth={2.2} /> Permuta
+                </span>
+              )}
+            </div>
+          )}
           <div className="lcard-meta">
             <span className="lcard-place">
               <MapPin size={13} strokeWidth={1.8} />
