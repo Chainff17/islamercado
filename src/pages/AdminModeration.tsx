@@ -22,6 +22,7 @@ import { formatAmount } from '../lib/cuba'
 import { formatDate, timeAgo } from '../lib/format'
 import { Alert, LoadingBlock } from '../components/Pagination'
 import { reasonLabel } from '../components/Security'
+import { RiskBox, RiskList, type RiskRow } from '../components/AdminRisk'
 
 type Notify = (msg: string) => void | Promise<void>
 
@@ -511,8 +512,9 @@ export function AuditTab({ onError }: { onError: (m: string) => void }) {
 const MOD_STATUS: Record<string, string> = { pending: 'En revisión', approved: 'Aprobados', rejected: 'Rechazados' }
 
 export function ListingsReviewTab({ onDone, onError }: { onDone: Notify; onError: (m: string) => void }) {
-  const [status, setStatus] = useState<'pending' | 'approved' | 'rejected'>('pending')
+  const [status, setStatus] = useState<'pending' | 'approved' | 'rejected' | 'risk'>('pending')
   const [rows, setRows] = useState<ReviewRow[]>([])
+  const [risk, setRisk] = useState<Record<string, RiskRow>>({})
   const [loading, setLoading] = useState(true)
   const [cats, setCats] = useState<Record<number, string>>({})
 
@@ -524,10 +526,16 @@ export function ListingsReviewTab({ onDone, onError }: { onDone: Notify; onError
   }, [])
 
   const load = useCallback(async () => {
+    if (status === 'risk') return setLoading(false)
     setLoading(true)
     const { data, error } = await supabase.rpc('admin_list_moderation', { p_status: status })
     if (error) onError(error.message)
-    setRows((data ?? []) as ReviewRow[])
+    const list = (data ?? []) as ReviewRow[]
+    setRows(list)
+    if (list.length) {
+      const { data: rk } = await supabase.from('listing_risk').select('listing_id, score, flags, details, computed_at, reviewed_at').in('listing_id', list.map((r) => r.id))
+      setRisk(Object.fromEntries(((rk ?? []) as RiskRow[]).map((r) => [r.listing_id, r])))
+    } else setRisk({})
     setLoading(false)
   }, [status, onError])
 
@@ -565,9 +573,14 @@ export function ListingsReviewTab({ onDone, onError }: { onDone: Notify; onError
             {MOD_STATUS[id]}
           </button>
         ))}
+        <button type="button" className={`chip ${status === 'risk' ? 'chip-on' : 'chip-ghost'}`} onClick={() => setStatus('risk')}>
+          Sospechosos
+        </button>
       </div>
 
-      {loading ? (
+      {status === 'risk' ? (
+        <RiskList onError={onError} />
+      ) : loading ? (
         <LoadingBlock />
       ) : rows.length === 0 ? (
         <div className="panel admin-empty">
@@ -575,7 +588,7 @@ export function ListingsReviewTab({ onDone, onError }: { onDone: Notify; onError
           <p>{status === 'pending' ? 'No hay anuncios esperando revisión.' : 'No hay anuncios en esta lista.'}</p>
         </div>
       ) : (
-        <div className="mod-list">
+        <div className="mod-list review-list">
           {rows.map((r) => (
             <div key={r.id} className="panel mod-card review-card">
               <div className="review-media">
@@ -605,6 +618,7 @@ export function ListingsReviewTab({ onDone, onError }: { onDone: Notify; onError
                   {r.phone && <span>Tel. {r.phone}</span>}
                 </div>
                 {r.moderation_note && <p className="review-note">{r.moderation_note}</p>}
+                {risk[r.id] && <RiskBox r={risk[r.id]} />}
                 {r.description && <p className="mod-details review-desc">{r.description}</p>}
                 <div className="review-seller">
                   <Link to={`/vendedor/${r.seller_id}`}>{r.seller_username || 'Vendedor'}</Link>

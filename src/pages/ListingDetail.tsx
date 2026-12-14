@@ -16,6 +16,7 @@ import { useCart } from '../context/CartContext'
 import { PlanBadge, useSellerBadges } from '../components/PlanBadge'
 import { ReportButton, SafetyTips, VerifiedBadge } from '../components/Security'
 import ShareBar from '../components/ShareBar'
+import { PriceContext, usePriceSuggestion } from '../components/PriceHint'
 import { useSeller } from '../context/SellerContext'
 import { usePageMeta } from '../lib/seo'
 import { fieldsFor, formatAttr, slugForCategory } from '../lib/attributes'
@@ -47,6 +48,14 @@ export default function ListingDetail() {
   const [body, setBody] = useState('')
   const [offerOpen, setOfferOpen] = useState(false)
   const [offer, setOffer] = useState('')
+  const priceHint = usePriceSuggestion({
+    category: listing?.category_id,
+    title: listing?.title,
+    currency: listing?.currency,
+    period: listing?.price_period,
+    exclude: listing?.id,
+    delay: 0,
+  })
   const [question, setQuestion] = useState('')
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
@@ -328,6 +337,7 @@ export default function ListingDetail() {
                 Tasa de referencia: 1 USD = {cupRate} CUP{rateDate ? ` · actualizada el ${rateDate}` : ''}
               </div>
             )}
+            <PriceContext s={priceHint} price={Number(listing.price_usd)} />
           </div>
 
           <div className="ship-line">
